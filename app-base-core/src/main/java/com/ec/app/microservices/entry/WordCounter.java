@@ -9,6 +9,8 @@ public final class WordCounter {
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
 
+    private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
+
     private WordCounter() {
     }
 
@@ -18,7 +20,7 @@ public final class WordCounter {
         }
         int count = 0;
         for (String token : WHITESPACE.split(title)) {
-            if (!token.isEmpty()) {
+            if (LETTER_OR_DIGIT.matcher(token).find()) {
                 count++;
             }
         }
