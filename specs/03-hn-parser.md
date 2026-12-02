@@ -1,6 +1,6 @@
 # SPEC 03 — Hacker News parser
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-02
 > **Objective:** Implement in `app-base-core` a pure `HackerNewsParser` that turns the HTML `String` of the HN front page into at most 30 `EntryVO`s according to `docs/business-rules.md` (section 1), with unit tests and a saved real HN page for offline use.
@@ -63,20 +63,20 @@ Rules (from `docs/business-rules.md`, section 1):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors.
-- [ ] Parsing `hn-front-page.html` returns exactly 30 entries with ranks `1` to `30` in order.
-- [ ] In the fixture, every entry has a non-blank `title` and `points`, `comments` ≥ 0.
-- [ ] A row with rank `"1."` and subtext `"123 points"` and `"45 comments"` yields `EntryVO(1, title, 123, 45)`.
-- [ ] A job posting (no `span.score`, no comments link) yields `points = 0` and `comments = 0` and is included.
-- [ ] A link with text `discuss` yields `comments = 0`.
-- [ ] `"1 comment"` yields `1`; `"1,234 comments"` yields `1234`; a non-breaking space before the word parses correctly.
-- [ ] A `tr.athing` row without rank or without title is skipped; the other entries are still returned.
-- [ ] HTML with more than 30 entries returns only the first 30, in page order.
-- [ ] `parse(null)`, `parse("")` and `parse("<html></html>")` return an empty list and do not throw.
-- [ ] `HackerNewsParser` has a private constructor and no Spring annotations or imports.
-- [ ] `HackerNewsParserTest` covers all previous criteria and passes with `./gradlew :app-base-services:test`.
-- [ ] The Jsoup version appears only in the root `build.gradle`.
-- [ ] The test suite runs without network access.
+- [x] `./gradlew build` finishes without errors.
+- [x] Parsing `hn-front-page.html` returns exactly 30 entries with ranks `1` to `30` in order.
+- [x] In the fixture, every entry has a non-blank `title` and `points`, `comments` ≥ 0.
+- [x] A row with rank `"1."` and subtext `"123 points"` and `"45 comments"` yields `EntryVO(1, title, 123, 45)`.
+- [x] A job posting (no `span.score`, no comments link) yields `points = 0` and `comments = 0` and is included.
+- [x] A link with text `discuss` yields `comments = 0`.
+- [x] `"1 comment"` yields `1`; `"1,234 comments"` yields `1234`; a non-breaking space before the word parses correctly.
+- [x] A `tr.athing` row without rank or without title is skipped; the other entries are still returned.
+- [x] HTML with more than 30 entries returns only the first 30, in page order.
+- [x] `parse(null)`, `parse("")` and `parse("<html></html>")` return an empty list and do not throw.
+- [x] `HackerNewsParser` has a private constructor and no Spring annotations or imports.
+- [x] `HackerNewsParserTest` covers all previous criteria and passes with `./gradlew :app-base-services:test`.
+- [x] The Jsoup version appears only in the root `build.gradle`.
+- [x] The test suite runs without network access.
 
 ## Decisions
 
