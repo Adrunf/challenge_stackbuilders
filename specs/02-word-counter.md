@@ -1,6 +1,6 @@
 # SPEC 02 — Word counter
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-02
 > **Objective:** Implement in `app-base-core` a pure `WordCounter` that counts the words of an HN title according to the rule in `docs/business-rules.md` (section 2), with unit tests.
@@ -54,17 +54,17 @@ Rules (from `docs/business-rules.md`, section 2):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors.
-- [ ] `WordCounter.count("This is - a self-explained example")` returns `5`.
-- [ ] `count(null)`, `count("")` and `count("   ")` return `0`.
-- [ ] `count("- | – &")` returns `0`.
-- [ ] `count("C++ node.js self-explained")` returns `3`.
-- [ ] `count("  leading   and trailing  ")` returns `3` (multiple spaces and edges are ignored).
-- [ ] `count("one two")` returns `2` (NBSP separates words).
-- [ ] `count("Ünïcode 日本語 42")` returns `3` (Unicode letters and digits count).
-- [ ] `WordCounter` has a private constructor and no Spring annotations or imports.
-- [ ] `WordCounterTest` covers all previous criteria and passes with `./gradlew :app-base-services:test`.
-- [ ] `app-base-core/build.gradle` has no new dependencies.
+- [x] `./gradlew build` finishes without errors.
+- [x] `WordCounter.count("This is - a self-explained example")` returns `5`.
+- [x] `count(null)`, `count("")` and `count("   ")` return `0`.
+- [x] `count("- | – &")` returns `0`.
+- [x] `count("C++ node.js self-explained")` returns `3`.
+- [x] `count("  leading   and trailing  ")` returns `3` (multiple spaces and edges are ignored).
+- [x] `count("one two")` returns `2` (NBSP separates words).
+- [x] `count("Ünïcode 日本語 42")` returns `3` (Unicode letters and digits count).
+- [x] `WordCounter` has a private constructor and no Spring annotations or imports.
+- [x] `WordCounterTest` covers all previous criteria and passes with `./gradlew :app-base-services:test`.
+- [x] `app-base-core/build.gradle` has no new dependencies.
 
 ## Decisions
 
