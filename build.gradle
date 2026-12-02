@@ -54,6 +54,9 @@ subprojects {
 			// Lombok
 			dependency 'org.projectlombok:lombok:1.18.32'
 
+			// HTML parsing
+			dependency 'org.jsoup:jsoup:1.17.2'
+
 			// Jakarta
 			dependency 'jakarta.validation:jakarta.validation-api:3.0.2'
 			dependency 'jakarta.servlet:jakarta.servlet-api:6.0.0'
