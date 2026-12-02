@@ -57,6 +57,9 @@ subprojects {
 			// HTML parsing
 			dependency 'org.jsoup:jsoup:1.17.2'
 
+			// Cache
+			dependency 'com.github.ben-manes.caffeine:caffeine:3.1.8'
+
 			// Jakarta
 			dependency 'jakarta.validation:jakarta.validation-api:3.0.2'
 			dependency 'jakarta.servlet:jakarta.servlet-api:6.0.0'
