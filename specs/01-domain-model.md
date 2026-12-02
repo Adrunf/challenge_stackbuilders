@@ -1,6 +1,6 @@
 # SPEC 01 — Domain model: EntryVO and EntryFilter
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** None (step 2 of `CLAUDE.md`; step 1, the baseline commit, already exists)
 > **Date:** 2026-12-02
 > **Objective:** Define in `app-base-vo` the `EntryVO` record and the `EntryFilter` enum (predicate and ordering of the two filters), with unit tests, without scraping or persistence.
@@ -61,17 +61,17 @@ Conventions:
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors.
-- [ ] `EntryVO` is a `record` with fields `int rank`, `String title`, `int points`, `int comments`, in that order.
-- [ ] `EntryFilter.MORE_THAN_FIVE_WORDS.matches(6)` is `true` and `matches(5)` is `false`.
-- [ ] `EntryFilter.UP_TO_FIVE_WORDS.matches(5)` is `true`, `matches(6)` is `false` and `matches(0)` is `true`.
-- [ ] For each `wordCount` from 0 to 20, exactly one filter's `matches` is true.
-- [ ] The `MORE_THAN_FIVE_WORDS` comparator orders by `comments` descending.
-- [ ] The `UP_TO_FIVE_WORDS` comparator orders by `points` descending.
-- [ ] In both comparators, a tie is broken by `rank` ascending.
-- [ ] `EntryFilterTest` covers the four previous criteria and passes with `./gradlew :app-base-services:test`.
-- [ ] `app-base-vo` has no new dependencies in its `build.gradle`.
-- [ ] `grep -r EntryDTO .` (excluding `build/` and `specs/`) returns nothing.
+- [x] `./gradlew build` finishes without errors.
+- [x] `EntryVO` is a `record` with fields `int rank`, `String title`, `int points`, `int comments`, in that order.
+- [x] `EntryFilter.MORE_THAN_FIVE_WORDS.matches(6)` is `true` and `matches(5)` is `false`.
+- [x] `EntryFilter.UP_TO_FIVE_WORDS.matches(5)` is `true`, `matches(6)` is `false` and `matches(0)` is `true`.
+- [x] For each `wordCount` from 0 to 20, exactly one filter's `matches` is true.
+- [x] The `MORE_THAN_FIVE_WORDS` comparator orders by `comments` descending.
+- [x] The `UP_TO_FIVE_WORDS` comparator orders by `points` descending.
+- [x] In both comparators, a tie is broken by `rank` ascending.
+- [x] `EntryFilterTest` covers the four previous criteria and passes with `./gradlew :app-base-services:test`.
+- [x] `app-base-vo` has no new dependencies in its `build.gradle`.
+- [x] `grep -r EntryDTO .` (excluding `build/` and `specs/`) returns nothing.
 
 ## Decisions
 
