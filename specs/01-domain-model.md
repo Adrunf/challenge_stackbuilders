@@ -1,6 +1,6 @@
 # SPEC 01 — Domain model: EntryVO and EntryFilter
 
-> **Status:** Implemented
+> **Status:** Approved
 > **Depends on:** None (step 2 of `CLAUDE.md`; step 1, the baseline commit, already exists)
 > **Date:** 2026-12-02
 > **Objective:** Define in `app-base-vo` the `EntryVO` record and the `EntryFilter` enum (predicate and ordering of the two filters), with unit tests, without scraping or persistence.
