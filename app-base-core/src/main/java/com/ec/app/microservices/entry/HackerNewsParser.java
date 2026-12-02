@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -24,7 +25,13 @@ public final class HackerNewsParser {
     private static final String RANK = "span.rank";
     private static final String TITLE = ".titleline > a";
 
+    private static final String SCORE = "span.score";
+    private static final String SUBTEXT_LINKS = "a";
+
     private static final Pattern NON_DIGITS = Pattern.compile("\\D");
+    // "1 comment", "1,234 comments"; HN puts a non-breaking space before the word
+    private static final Pattern COMMENTS =
+            Pattern.compile("(\\d[\\d,]*)\\s+comments?\\b", Pattern.UNICODE_CHARACTER_CLASS);
 
     private HackerNewsParser() {
     }
@@ -59,7 +66,35 @@ public final class HackerNewsParser {
         if (rankDigits.isEmpty() || title.isEmpty()) {
             return Optional.empty();
         }
-        // points and comments are read from the subtext row in the next step of SPEC 03
-        return Optional.of(new EntryVO(Integer.parseInt(rankDigits), title, 0, 0));
+        Element subtext = row.nextElementSibling();
+        return Optional.of(
+                new EntryVO(Integer.parseInt(rankDigits), title, parsePoints(subtext), parseComments(subtext)));
+    }
+
+    /** Points live in the row after the athing row; job postings have none, so 0. */
+    private static int parsePoints(Element subtext) {
+        if (subtext == null) {
+            return 0;
+        }
+        Element score = subtext.selectFirst(SCORE);
+        if (score == null) {
+            return 0;
+        }
+        String digits = NON_DIGITS.matcher(score.text()).replaceAll("");
+        return digits.isEmpty() ? 0 : Integer.parseInt(digits);
+    }
+
+    /** The "N comments" link; "discuss" or no link means 0. */
+    private static int parseComments(Element subtext) {
+        if (subtext == null) {
+            return 0;
+        }
+        for (Element link : subtext.select(SUBTEXT_LINKS)) {
+            Matcher matcher = COMMENTS.matcher(link.text());
+            if (matcher.find()) {
+                return Integer.parseInt(matcher.group(1).replace(",", ""));
+            }
+        }
+        return 0;
     }
 }
