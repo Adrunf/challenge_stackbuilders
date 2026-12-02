@@ -1,0 +1,130 @@
+# Business rules
+
+Source of truth for the behavior of the application. Update this file in the same commit as any behavior change.
+
+1. [Scraping](#1-scraping)
+2. [Filtering](#2-filtering)
+3. [Usage tracking](#3-usage-tracking)
+4. [API](#4-api)
+
+---
+
+## 1. Scraping
+
+### Source
+- URL: `https://news.ycombinator.com/` (front page only, no link following).
+- Only the **first 30 entries** in page order are kept. If the page has fewer, return what exists.
+
+### Extracted fields
+| Field | Source in HN markup | Rule |
+|---|---|---|
+| `rank` | `span.rank` of the `tr.athing` row | Integer; trailing `.` removed (`"1."` -> `1`) |
+| `title` | `.titleline > a` text of the `tr.athing` row | Trimmed; kept verbatim (symbols included) |
+| `points` | `span.score` in the **next** `<tr>` (subtext row) | Integer from `"123 points"`; **0 if absent** (job postings have no score) |
+| `comments` | the link in the subtext row ending in `comments` / `comment` | Integer; **0 if the link says `discuss` or is absent** |
+
+An entry spans **two consecutive `<tr>`**: the `athing` row (rank, title) and the following row (points, comments). Pair each `athing` row with its immediately following row.
+
+### Edge cases
+- Job postings (no points, no comments): included, with `points = 0`, `comments = 0`.
+- `1 comment` (singular) and `1,234 comments` (thousands separator; HN uses a non-breaking space before the word) must parse correctly.
+- A row that cannot be parsed (missing rank or title) is skipped and logged at WARN; it does not fail the whole request.
+- Entries are taken in page order and capped at 30. Never request the second page to fill the gap.
+- If no entry at all can be parsed, treat it as a markup change (see [API errors](#errors)).
+
+### Fetching
+- Send an identifiable `User-Agent` (e.g. `HNCrawlerChallenge/1.0`) and a connect/read timeout (10 s).
+- Respect `robots.txt`: verify once that the front page is allowed and document it in the README.
+- HTTP failures (timeout, non-2xx, 429) surface as a controlled error and are recorded in the usage log with `status = ERROR`.
+
+### Caching
+- The parsed list of 30 entries is cached in memory (Caffeine) with a **TTL of 2 minutes**, single key.
+- Purpose: never hit HN more than once per TTL regardless of API traffic, and faster responses.
+- The cache stores the **unfiltered** list; filters are applied on every request over the cached list.
+- Whether a response came from the cache or from a live fetch is recorded as `source = CACHE | LIVE`.
+- A failed fetch is not cached.
+
+---
+
+## 2. Filtering
+
+### Word counting
+- Split the title on **whitespace**.
+- A token counts as a word if it contains **at least one letter or digit** (Unicode-aware: `\p{L}` or `\p{N}`).
+- Tokens made only of symbols/punctuation (`-`, `|`, `–`, `&`) are **not** words.
+- Hyphenated or otherwise joined tokens (`self-explained`, `C++`, `node.js`) are **one** word.
+- Example: `"This is - a self-explained example"` -> tokens `This, is, -, a, self-explained, example` -> **5 words**.
+- Empty or blank title -> 0 words.
+
+### The two filters
+Defined once in the `EntryFilter` enum; each value carries its predicate and its ordering, so service, usage log and tests all reuse the same definition.
+
+| `EntryFilter` | Condition on title word count | Ordering |
+|---|---|---|
+| `MORE_THAN_FIVE_WORDS` | `> 5` | `comments` **descending** |
+| `UP_TO_FIVE_WORDS` | `<= 5` | `points` **descending** |
+
+- The two filters are **complementary**: every entry belongs to exactly one of them.
+- Ties are broken by `rank` ascending (stable and deterministic).
+- Descending order is a design decision (most popular first); it is stated in the README.
+- Filters operate over the 30 scraped entries only; they never trigger a second fetch.
+- Returned entries keep all four fields (`rank`, `title`, `points`, `comments`).
+
+---
+
+## 3. Usage tracking
+
+Every request to a filter endpoint produces **exactly one** `usage_log` row, including failed requests. A persistence failure while logging must not break the API response (log the error and continue).
+
+### Table `base_app.usage_log` (Flyway `V1__create_usage_log.sql`)
+
+| Column | Type | Null | Description |
+|---|---|---|---|
+| `usage_log_id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | no | Primary key |
+| `requested_at` | `TIMESTAMPTZ` | no | When the request was received (UTC) |
+| `filter_applied` | `VARCHAR(30)` | no | `EntryFilter` name: `MORE_THAN_FIVE_WORDS` or `UP_TO_FIVE_WORDS` |
+| `source` | `VARCHAR(10)` | yes | `LIVE` (fetched from HN) or `CACHE`; null if the fetch failed |
+| `status` | `VARCHAR(10)` | no | `OK` or `ERROR` |
+| `result_count` | `INTEGER` | yes | Number of entries returned; null on error |
+| `duration_ms` | `BIGINT` | no | Total processing time of the request |
+| `error_message` | `VARCHAR(500)` | yes | Short error description when `status = ERROR` |
+| `client_ip` | `VARCHAR(45)` | yes | Caller IP (fits IPv6) |
+| `user_agent` | `VARCHAR(255)` | yes | Caller `User-Agent`, truncated |
+
+Indexes: `idx_usage_log_requested_at (requested_at)`, `idx_usage_log_filter_applied (filter_applied)`.
+Constraints: `CHECK (status IN ('OK','ERROR'))`, `CHECK (source IN ('LIVE','CACHE'))`.
+
+The migration must also run `CREATE SCHEMA IF NOT EXISTS base_app`.
+
+### Mapping
+- `UsageLogEntity` maps `base_app.usage_log`; enums are stored as strings (`@Enumerated(EnumType.STRING)`), never ordinals.
+- Repository: `IUsageLogRepository` (client) + QueryDSL implementation extending `JPAQueryDslBaseRepository` (core); only `save` is required.
+
+### Why PostgreSQL
+Already part of the base stack and Docker setup; gives durable, queryable usage data (counts per filter, cache hit ratio, latency) at no extra infrastructure cost.
+
+---
+
+## 4. API
+
+Base path `/entries`, port `8081`. All responses use the `Response<T>` envelope (`data`, `message`, `code`).
+
+### Endpoints
+| Method | Path | Filter | Returns |
+|---|---|---|---|
+| GET | `/entries/long-titles` | `MORE_THAN_FIVE_WORDS` | Entries with title > 5 words, ordered by comments desc |
+| GET | `/entries/short-titles` | `UP_TO_FIVE_WORDS` | Entries with title <= 5 words, ordered by points desc |
+
+No request parameters. Each endpoint maps to one `EntryFilter`; the controller contains no filtering logic.
+
+### Response
+`data` is a list of `{ rank, title, points, comments }`. `message` is a short human-readable text; `code` repeats the HTTP status.
+
+### Errors
+| Situation | HTTP status | `message` |
+|---|---|---|
+| HN unreachable / timeout / 429 / non-2xx | `502 Bad Gateway` | Source unavailable |
+| HN markup changed, nothing parseable | `502 Bad Gateway` | Source returned unexpected content |
+| Unexpected internal error | `500 Internal Server Error` | Generic error |
+
+Errors are handled centrally in `GlobalExceptionHandler`; never leak stack traces. Every error is still recorded in `usage_log` (see [Usage tracking](#3-usage-tracking)).
