@@ -1,0 +1,14 @@
+# Perfil para ejecutar la app dentro de un contenedor junto a la BD de docker-compose.
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC

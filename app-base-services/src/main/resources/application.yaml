@@ -1,0 +1,13 @@
+# Configuración común a todos los entornos.
+# El perfil se activa con la variable SPRING_PROFILES_ACTIVE (dev | docker).
+spring:
+  application:
+    name: hn-crawler
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # nunca update/create: las tablas las crea Flyway
+
+logging:
+  level:
+    org.springframework.web: INFO

@@ -1,0 +1,28 @@
+dependencies {
+
+    api project(":app-base-vo")
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // QueryDSL (los Q-classes se generan aquí a partir de las entidades)
+    implementation "com.querydsl:querydsl-core:5.1.0"
+    implementation "com.querydsl:querydsl-jpa:5.1.0:jakarta"
+
+    annotationProcessor "com.querydsl:querydsl-apt:5.1.0:jakarta"
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+    annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+
+    // Jakarta
+    implementation 'jakarta.persistence:jakarta.persistence-api'
+    implementation 'jakarta.annotation:jakarta.annotation-api'
+    implementation 'jakarta.validation:jakarta.validation-api'
+
+    // Spring
+    implementation 'org.springframework.data:spring-data-jpa'
+    implementation 'org.springframework.data:spring-data-commons'
+
+    // Logging
+    implementation 'org.slf4j:slf4j-api'
+}

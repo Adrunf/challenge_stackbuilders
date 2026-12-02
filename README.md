@@ -1,0 +1,1 @@
+Base project using spring boot con Java 21, PostgreSQL, Flyway.
