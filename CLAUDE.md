@@ -30,7 +30,7 @@ docker compose up -d                     # local PostgreSQL 17 (copy .env.exampl
 
 Dependencies flow `vo` <- `client` <- `core` <- `services`:
 
-- **app-base-vo** – DTOs and the generic `config.Response<T>` envelope.
+- **app-base-vo** – VOs (value objects) and the generic `config.Response<T>` envelope.
 - **app-base-client** – contracts and model: JPA entities, enums, `I*Repository` / `I*Service` interfaces. QueryDSL Q-classes are generated here.
 - **app-base-core** – implementations: scraper, filter logic, services, QueryDSL repositories, `BaseAppConfiguration`, `GlobalExceptionHandler`.
 - **app-base-services** – Spring Boot app (`HackerNewsApplication`), controllers, `application*.yaml`, Flyway migrations (`db/migration`).
@@ -50,9 +50,9 @@ Each feature uses the **same sub-package name** across modules (e.g. `entry`, `u
 Work incrementally: **one step = one commit** (Conventional Commits, e.g. `feat(scraper): parse HN entries`). Keep the build green at every commit. Tests are produced with the `/spec` skill, so no step below is dedicated to them.
 
 1. **Baseline commit** – commit the cleaned base project (`chore: add base multi-module Spring Boot project`).
-2. **Domain model** – in `app-base-vo`/`client`: `EntryDTO` (rank, title, points, comments) and the `EntryFilter` enum (see Filtering in `docs/business-rules.md`). No behavior beyond the model.
+2. **Domain model** – in `app-base-vo`/`client`: `EntryVO` (rank, title, points, comments) and the `EntryFilter` enum (see Filtering in `docs/business-rules.md`). No behavior beyond the model.
 3. **Word counter** – pure `WordCounter` implementing the counting rule.
-4. **HN parser** – `HackerNewsParser` turns an HTML string into at most 30 `EntryDTO`s, handling the edge cases in the Scraping section. Save a real HN page under `app-base-services/src/test/resources/fixtures/` for offline use.
+4. **HN parser** – `HackerNewsParser` turns an HTML string into at most 30 `EntryVO`s, handling the edge cases in the Scraping section. Save a real HN page under `app-base-services/src/test/resources/fixtures/` for offline use.
 5. **HN fetcher** – Jsoup HTTP fetch with User-Agent, timeout and error mapping; check `robots.txt` once and record the result in the README.
 6. **Filter logic** – apply the `EntryFilter` predicate and ordering to the entries.
 7. **Cache** – Caffeine cache with TTL around the fetch+parse result (see Scraping in `docs/business-rules.md`).
