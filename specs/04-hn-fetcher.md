@@ -1,6 +1,6 @@
 # SPEC 04 — Hacker News fetcher
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 03
 > **Date:** 2026-12-02
 > **Objective:** Implement in `app-base-core` a `HackerNewsFetcher` that downloads the HN front page HTML with Jsoup (User-Agent and timeout from configuration) and maps every network or HTTP failure to a `SourceUnavailableException`, and record the `robots.txt` check in the README.
@@ -82,19 +82,19 @@ Rules (from `docs/business-rules.md`, section 1, Fetching):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors.
-- [ ] `SourceUnavailableException` is an unchecked exception in `app-base-client`.
-- [ ] `application.yaml` defines `hn.url`, `hn.user-agent` and `hn.timeout-ms` with the values `https://news.ycombinator.com/`, `HNCrawlerChallenge/1.0` and `10000`.
-- [ ] A local server answering `200` with an HTML body makes `fetch()` return exactly that body.
-- [ ] The local server receives the configured `User-Agent` header.
-- [ ] A `404`, a `500` and a `429` response each make `fetch()` throw `SourceUnavailableException`.
-- [ ] A server that answers slower than `timeoutMs` makes `fetch()` throw `SourceUnavailableException` within the test timeout.
-- [ ] A closed port (nobody listening) makes `fetch()` throw `SourceUnavailableException`.
-- [ ] The thrown exception keeps the original exception as its `cause`.
-- [ ] `HackerNewsFetcher` does not import or call `HackerNewsParser`.
-- [ ] `HackerNewsFetcherTest` covers all previous criteria, passes with `./gradlew :app-base-services:test` and uses no real network.
-- [ ] `README.md` has a `robots.txt` section with the check date and the result for `/`.
-- [ ] `app-base-core/build.gradle` has no new dependencies.
+- [x] `./gradlew build` finishes without errors.
+- [x] `SourceUnavailableException` is an unchecked exception in `app-base-client`.
+- [x] `application.yaml` defines `hn.url`, `hn.user-agent` and `hn.timeout-ms` with the values `https://news.ycombinator.com/`, `HNCrawlerChallenge/1.0` and `10000`.
+- [x] A local server answering `200` with an HTML body makes `fetch()` return exactly that body.
+- [x] The local server receives the configured `User-Agent` header.
+- [x] A `404`, a `500` and a `429` response each make `fetch()` throw `SourceUnavailableException`.
+- [x] A server that answers slower than `timeoutMs` makes `fetch()` throw `SourceUnavailableException` within the test timeout.
+- [x] A closed port (nobody listening) makes `fetch()` throw `SourceUnavailableException`.
+- [x] The thrown exception keeps the original exception as its `cause`.
+- [x] `HackerNewsFetcher` does not import or call `HackerNewsParser`.
+- [x] `HackerNewsFetcherTest` covers all previous criteria, passes with `./gradlew :app-base-services:test` and uses no real network.
+- [x] `README.md` has a `robots.txt` section with the check date and the result for `/`.
+- [x] `app-base-core/build.gradle` has no new dependencies.
 
 ## Decisions
 
