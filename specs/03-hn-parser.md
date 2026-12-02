@@ -1,6 +1,6 @@
 # SPEC 03 — Hacker News parser
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-02
 > **Objective:** Implement in `app-base-core` a pure `HackerNewsParser` that turns the HTML `String` of the HN front page into at most 30 `EntryVO`s according to `docs/business-rules.md` (section 1), with unit tests and a saved real HN page for offline use.
