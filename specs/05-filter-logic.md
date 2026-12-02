@@ -1,6 +1,6 @@
 # SPEC 05 — Filter logic
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-02
 > **Objective:** Implement in `app-base-core` a pure `EntryFilterer.apply(entries, filter)` that keeps the entries matching an `EntryFilter` (by `WordCounter` count) and returns them in the filter's ordering.
@@ -54,20 +54,20 @@ Rules (from `docs/business-rules.md`, section 2):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors.
-- [ ] `MORE_THAN_FIVE_WORDS` keeps only entries whose title has more than 5 words, ordered by `comments` descending.
-- [ ] `UP_TO_FIVE_WORDS` keeps only entries whose title has 5 words or fewer, ordered by `points` descending.
-- [ ] A title of exactly 5 words belongs to `UP_TO_FIVE_WORDS` and not to `MORE_THAN_FIVE_WORDS`; a title of 6 words, the reverse.
-- [ ] Entries with equal `comments` (or equal `points`) are ordered by `rank` ascending.
-- [ ] For any input list, the two filtered lists together contain every entry exactly once.
-- [ ] A title of only symbols (`- | &`) counts as 0 words and goes to `UP_TO_FIVE_WORDS`.
-- [ ] `apply(null, filter)` and `apply(List.of(), filter)` return an empty list.
-- [ ] `apply(entries, null)` throws `NullPointerException`.
-- [ ] The returned list is unmodifiable (`add` throws `UnsupportedOperationException`).
-- [ ] The input list has the same content and order after the call.
-- [ ] `EntryFilterer` has a private constructor and no Spring annotations or imports.
-- [ ] `EntryFiltererTest` covers all previous criteria and passes with `./gradlew :app-base-services:test`.
-- [ ] `app-base-core/build.gradle` has no new dependencies.
+- [x] `./gradlew build` finishes without errors.
+- [x] `MORE_THAN_FIVE_WORDS` keeps only entries whose title has more than 5 words, ordered by `comments` descending.
+- [x] `UP_TO_FIVE_WORDS` keeps only entries whose title has 5 words or fewer, ordered by `points` descending.
+- [x] A title of exactly 5 words belongs to `UP_TO_FIVE_WORDS` and not to `MORE_THAN_FIVE_WORDS`; a title of 6 words, the reverse.
+- [x] Entries with equal `comments` (or equal `points`) are ordered by `rank` ascending.
+- [x] For any input list, the two filtered lists together contain every entry exactly once.
+- [x] A title of only symbols (`- | &`) counts as 0 words and goes to `UP_TO_FIVE_WORDS`.
+- [x] `apply(null, filter)` and `apply(List.of(), filter)` return an empty list.
+- [x] `apply(entries, null)` throws `NullPointerException`.
+- [x] The returned list is unmodifiable (`add` throws `UnsupportedOperationException`).
+- [x] The input list has the same content and order after the call.
+- [x] `EntryFilterer` has a private constructor and no Spring annotations or imports.
+- [x] `EntryFiltererTest` covers all previous criteria and passes with `./gradlew :app-base-services:test`.
+- [x] `app-base-core/build.gradle` has no new dependencies.
 
 ## Decisions
 
