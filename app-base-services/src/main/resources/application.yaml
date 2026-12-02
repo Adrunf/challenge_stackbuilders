@@ -8,6 +8,11 @@ spring:
     hibernate:
       ddl-auto: validate        # nunca update/create: las tablas las crea Flyway
 
+hn:
+  url: https://news.ycombinator.com/
+  user-agent: HNCrawlerChallenge/1.0
+  timeout-ms: 10000
+
 logging:
   level:
     org.springframework.web: INFO

@@ -33,9 +33,10 @@ An entry spans **two consecutive `<tr>`**: the `athing` row (rank, title) and th
 - If no entry at all can be parsed, treat it as a markup change (see [API errors](#errors)).
 
 ### Fetching
-- Send an identifiable `User-Agent` (e.g. `HNCrawlerChallenge/1.0`) and a connect/read timeout (10 s).
-- Respect `robots.txt`: verify once that the front page is allowed and document it in the README.
-- HTTP failures (timeout, non-2xx, 429) surface as a controlled error and are recorded in the usage log with `status = ERROR`.
+- `HackerNewsFetcher` only downloads the HTML (it does not parse). `url`, `User-Agent` and timeout come from `hn.url`, `hn.user-agent` and `hn.timeout-ms` in `application.yaml`.
+- Send an identifiable `User-Agent` (`HNCrawlerChallenge/1.0`) and a connect/read timeout (10 s, a single Jsoup timeout).
+- Respect `robots.txt`: checked once (2026-12-02), the front page is allowed; the result is documented in the README. `robots.txt` also sets `Crawl-delay: 30`, which the 2-minute cache below satisfies (at most one request per 120 s).
+- HTTP failures (timeout, connection failure, non-2xx, 429) surface as a `SourceUnavailableException` (mapped to `502` in [API errors](#errors)) and are recorded in the usage log with `status = ERROR`. There are no retries.
 
 ### Caching
 - The parsed list of 30 entries is cached in memory (Caffeine) with a **TTL of 2 minutes**, single key.
