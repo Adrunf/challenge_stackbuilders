@@ -1,6 +1,6 @@
 # SPEC 12 — React UI
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 10, SPEC 11
 > **Date:** 2026-12-03
 > **Objective:** Add a one-page React UI in `web/` (Vite + TypeScript) with three buttons (long titles, short titles, all) and a table of entries, served by nginx as a `web` service in `docker-compose.yml` that proxies `/entries` to the app.
@@ -94,22 +94,22 @@ Rules (to be written in `docs/business-rules.md`, section 4):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors (Docker running) and the Java code is unchanged.
-- [ ] `cd web && npm ci && npm run build && npm test` succeed from a clean clone.
-- [ ] Before any click the page shows the three buttons and no table rows.
-- [ ] Clicking `Long titles`, `Short titles` and `All` requests exactly `/entries/long-titles`, `/entries/short-titles` and `/entries` (asserted in tests on the `fetch` mock), one request per click.
-- [ ] On success the table shows one row per entry with `rank`, `title`, `points` and `comments`, in the API's order.
-- [ ] An empty `data` list shows an empty-state message and no table rows.
-- [ ] A `502` envelope with `message: "Source unavailable"` shows that message in the error state.
-- [ ] A network failure (rejected `fetch`) or a non-JSON body shows `Could not reach the server`.
-- [ ] While loading, the three buttons are disabled and a loading indicator is visible.
-- [ ] The UI code contains no filtering, word counting or sorting of entries.
-- [ ] In development, `npm run dev` at `http://localhost:5173` loads data through the Vite proxy with no CORS error.
-- [ ] `docker compose up --build -d` starts `db`, `app` and `web`; `docker compose ps` shows the three running.
-- [ ] `curl http://localhost:3000/` returns the HTML page and `curl http://localhost:3000/entries` returns `200` with the envelope and 30 items.
-- [ ] After one click on each of the three buttons, `usage_log` has exactly 3 new rows, one per `filter_applied`; loading the page adds none.
-- [ ] `web/node_modules` and `web/dist` are not tracked by git and not copied into the image (`web/.dockerignore`).
-- [ ] `CLAUDE.md`, `docs/business-rules.md` and `README.md` describe the React UI, the `web` service and the proxy; none mentions Angular.
+- [x] `./gradlew build` finishes without errors (Docker running) and the Java code is unchanged.
+- [x] `cd web && npm ci && npm run build && npm test` succeed from a clean clone.
+- [x] Before any click the page shows the three buttons and no table rows.
+- [x] Clicking `Long titles`, `Short titles` and `All` requests exactly `/entries/long-titles`, `/entries/short-titles` and `/entries` (asserted in tests on the `fetch` mock), one request per click.
+- [x] On success the table shows one row per entry with `rank`, `title`, `points` and `comments`, in the API's order.
+- [x] An empty `data` list shows an empty-state message and no table rows.
+- [x] A `502` envelope with `message: "Source unavailable"` shows that message in the error state.
+- [x] A network failure (rejected `fetch`) or a non-JSON body shows `Could not reach the server`.
+- [x] While loading, the three buttons are disabled and a loading indicator is visible.
+- [x] The UI code contains no filtering, word counting or sorting of entries.
+- [x] In development, `npm run dev` at `http://localhost:5173` loads data through the Vite proxy with no CORS error.
+- [x] `docker compose up --build -d` starts `db`, `app` and `web`; `docker compose ps` shows the three running.
+- [x] `curl http://localhost:3000/` returns the HTML page and `curl http://localhost:3000/entries` returns `200` with the envelope and 30 items.
+- [x] After one click on each of the three buttons, `usage_log` has exactly 3 new rows, one per `filter_applied`; loading the page adds none.
+- [x] `web/node_modules` and `web/dist` are not tracked by git and not copied into the image (`web/.dockerignore`).
+- [x] `CLAUDE.md`, `docs/business-rules.md` and `README.md` describe the React UI, the `web` service and the proxy; none mentions Angular.
 
 ## Decisions
 
