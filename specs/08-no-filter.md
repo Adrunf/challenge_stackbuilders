@@ -1,6 +1,6 @@
 # SPEC 08 — No-filter option
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 01, SPEC 05
 > **Date:** 2026-12-02
 > **Objective:** Add a third `EntryFilter` value, `NO_FILTER`, that keeps every entry in page order (rank ascending), so the service, the usage log and the future `GET /entries` endpoint can return all entries through the same filter path.
