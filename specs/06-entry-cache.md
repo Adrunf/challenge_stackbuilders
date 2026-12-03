@@ -1,6 +1,6 @@
 # SPEC 06 — Entry cache
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 03, SPEC 04
 > **Date:** 2026-12-02
 > **Objective:** Implement in `app-base-core` an `EntryCache` that wraps fetch + parse in a Caffeine cache (single key, 2-minute TTL) and returns the unfiltered entries together with their origin (`LIVE` or `CACHE`), without ever caching a failure or an empty page.
@@ -96,21 +96,21 @@ Rules (from `docs/business-rules.md`, section 1, Caching):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors.
-- [ ] The first `get()` calls the fetcher once and returns `source = LIVE` with the parsed entries.
-- [ ] A second `get()` within the TTL does not call the fetcher again, returns `source = CACHE` and the same list content.
-- [ ] After the ticker advances past the TTL, the next `get()` calls the fetcher again and returns `source = LIVE`.
-- [ ] A `get()` just before the TTL expires (TTL minus 1 ms) still returns `CACHE`.
-- [ ] When the fetcher throws `SourceUnavailableException`, `get()` throws the same exception instance and a later `get()` calls the fetcher again (the failure is not cached).
-- [ ] When the parsed list is empty (blank or markup-less HTML), `get()` throws `UnexpectedContentException` and a later `get()` calls the fetcher again.
-- [ ] A successful `get()` after a failed one returns `LIVE` and the failure leaves no stale entry.
-- [ ] The returned `entries` list is unmodifiable (`add` throws `UnsupportedOperationException`) and holds at most 30 entries.
-- [ ] Many concurrent `get()` calls on a cold cache call the fetcher exactly once.
-- [ ] The cached list is the unfiltered one: all parsed entries are returned, in page order.
-- [ ] `application.yaml` defines `hn.cache-ttl-seconds` with value `120`.
-- [ ] `EntryCache` does not import `EntryFilterer` or `EntryFilter`.
-- [ ] `EntryCacheTest` covers all previous criteria, passes with `./gradlew :app-base-services:test` and uses no real network or `Thread.sleep`.
-- [ ] Caffeine is the only new dependency; `app-base-client` and `app-base-vo` `build.gradle` files are unchanged.
+- [x] `./gradlew build` finishes without errors.
+- [x] The first `get()` calls the fetcher once and returns `source = LIVE` with the parsed entries.
+- [x] A second `get()` within the TTL does not call the fetcher again, returns `source = CACHE` and the same list content.
+- [x] After the ticker advances past the TTL, the next `get()` calls the fetcher again and returns `source = LIVE`.
+- [x] A `get()` just before the TTL expires (TTL minus 1 ms) still returns `CACHE`.
+- [x] When the fetcher throws `SourceUnavailableException`, `get()` throws the same exception instance and a later `get()` calls the fetcher again (the failure is not cached).
+- [x] When the parsed list is empty (blank or markup-less HTML), `get()` throws `UnexpectedContentException` and a later `get()` calls the fetcher again.
+- [x] A successful `get()` after a failed one returns `LIVE` and the failure leaves no stale entry.
+- [x] The returned `entries` list is unmodifiable (`add` throws `UnsupportedOperationException`) and holds at most 30 entries.
+- [x] Many concurrent `get()` calls on a cold cache call the fetcher exactly once.
+- [x] The cached list is the unfiltered one: all parsed entries are returned, in page order.
+- [x] `application.yaml` defines `hn.cache-ttl-seconds` with value `120`.
+- [x] `EntryCache` does not import `EntryFilterer` or `EntryFilter`.
+- [x] `EntryCacheTest` covers all previous criteria, passes with `./gradlew :app-base-services:test` and uses no real network or `Thread.sleep`.
+- [x] Caffeine is the only new dependency; `app-base-client` and `app-base-vo` `build.gradle` files are unchanged.
 
 ## Decisions
 
