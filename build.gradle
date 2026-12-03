@@ -40,6 +40,13 @@ subprojects {
 				entry 'spring-boot-autoconfigure'
 				entry 'spring-boot-starter-data-jpa'
 				entry 'spring-boot-starter-test'
+				entry 'spring-boot-testcontainers'
+			}
+
+			// Testing (Testcontainers)
+			dependencySet(group: 'org.testcontainers', version: '1.19.3') {
+				entry 'postgresql'
+				entry 'junit-jupiter'
 			}
 
 			// Persistence
