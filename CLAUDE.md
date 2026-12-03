@@ -10,7 +10,7 @@ Stack: Spring Boot 3.2, Java 21, PostgreSQL 17, Flyway, QueryDSL-JPA (Hibernate 
 
 ## Business rules (source of truth)
 
-All behavior is specified in `docs/business-rules.md`, with one section per area: **Scraping** (fields, HN edge cases, caching), **Filtering** (word counting, the two filters, ordering), **Usage tracking** (`usage_log` table) and **API** (endpoints, errors). **Read the relevant section before touching a feature and update it in the same commit as any behavior change.**
+All behavior is specified in `docs/business-rules.md`, with one section per area: **Scraping** (fields, HN edge cases, caching), **Filtering** (word counting, the filters, ordering), **Usage tracking** (`usage_log` table) and **API** (endpoints, errors). **Read the relevant section before touching a feature and update it in the same commit as any behavior change.**
 
 ## Build and commands
 
@@ -43,7 +43,7 @@ Each feature uses the **same sub-package name** across modules (e.g. `entry`, `u
 - Controllers return `Response<T>` wrapped in `ResponseEntity`.
 - `ddl-auto: validate`: every schema change needs a Flyway migration (schema `challenge_app`).
 - Business rules live in plain Java classes (no Spring, no I/O) so they are trivially unit-testable. Parsing takes an HTML `String`/`Document`; only a thin fetcher touches the network.
-- No duplicated logic: both filters are defined once (see Filtering in `docs/business-rules.md`) and reused by the service, the usage log and the tests.
+- No duplicated logic: all filters are defined once (see Filtering in `docs/business-rules.md`) and reused by the service, the usage log and the tests.
 
 ## Steps to complete the exercise
 
