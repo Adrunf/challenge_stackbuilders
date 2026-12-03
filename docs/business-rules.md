@@ -122,7 +122,7 @@ Already part of the base stack and Docker setup; gives durable, queryable usage 
 
 ## 4. API
 
-Base path `/entries`, port `8081`. All responses use the `Response<T>` envelope (`data`, `message`, `code`).
+Base path `/entries`, port `8081`. All `/entries*` responses use the `Response<T>` envelope (`data`, `message`, `code`). The only exception is `GET /actuator/health` (see [Health check](#health-check)).
 
 ### Endpoints
 | Method | Path | Filter | Returns |
@@ -152,3 +152,12 @@ Every error response uses the same envelope: `{ data: null, message, code }`, wh
 | Error raised by Spring MVC itself (unknown path, wrong method, unsupported media type, malformed request) | Its own status (`404`, `405`, `415`, `400`, ...) | The problem detail when Spring provides one, otherwise the HTTP reason phrase |
 
 Errors are handled centrally in `GlobalExceptionHandler`, which extends `ResponseEntityExceptionHandler` so Spring MVC errors keep their status instead of becoming `500`. Unexpected exceptions are logged at ERROR with their stack trace on the server only. Every error that reaches the service is still recorded in `usage_log` (see [Usage tracking](#3-usage-tracking)).
+
+### Health check
+- `GET /actuator/health` (Spring Boot Actuator) is the only Actuator endpoint exposed (`management.endpoints.web.exposure.include: health`); every other Actuator path answers `404`.
+- It answers `200 {"status":"UP"}` when the app and the database are reachable and `503 {"status":"DOWN"}` otherwise. With the database stopped, the `503` takes about 30 s, the default Hikari connection timeout.
+- It is an operational endpoint, not part of the `/entries` API: it does not use the `Response<T>` envelope and never writes a `usage_log` row (`EntryService` is not called).
+
+### Running in Docker
+- `docker compose up --build` starts PostgreSQL 17 and the app (`app` waits for `db` to be healthy). The `Dockerfile` builds the JAR itself, so no JDK or prebuilt JAR is needed on the host.
+- The `docker` profile reads `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` from environment variables set by compose (interpolated from `.env`); it does not read `.env` itself (`spring.config.import` exists only in the `dev` profile). `.env.example` lists the variables; `.env` is never committed nor copied into the image (`.dockerignore`).
