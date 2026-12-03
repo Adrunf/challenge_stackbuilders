@@ -1,4 +1,6 @@
-export default function EntryTable() {
+import type { Entry } from "./types";
+
+export default function EntryTable({ entries }: { entries: Entry[] }) {
   return (
     <table>
       <thead>
@@ -9,7 +11,16 @@ export default function EntryTable() {
           <th>Comments</th>
         </tr>
       </thead>
-      <tbody></tbody>
+      <tbody>
+        {entries.map((entry) => (
+          <tr key={entry.rank}>
+            <td>{entry.rank}</td>
+            <td>{entry.title}</td>
+            <td>{entry.points}</td>
+            <td>{entry.comments}</td>
+          </tr>
+        ))}
+      </tbody>
     </table>
   );
 }
