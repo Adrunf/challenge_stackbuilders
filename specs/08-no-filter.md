@@ -1,6 +1,6 @@
 # SPEC 08 — No-filter option
 
-> **Status:** Draft
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 05
 > **Date:** 2026-12-02
 > **Objective:** Add a third `EntryFilter` value, `NO_FILTER`, that keeps every entry in page order (rank ascending), so the service, the usage log and the future `GET /entries` endpoint can return all entries through the same filter path.
@@ -68,18 +68,18 @@ Documentation changes:
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors.
-- [ ] `EntryFilter.values()` has exactly `MORE_THAN_FIVE_WORDS`, `UP_TO_FIVE_WORDS` and `NO_FILTER`.
-- [ ] `NO_FILTER.matches(n)` is `true` for any `n >= 0`.
-- [ ] `EntryFilterer.apply(entries, NO_FILTER)` returns every entry of the input exactly once, ordered by `rank` ascending, even when the input is not in rank order.
-- [ ] Entries are returned unchanged (same `EntryVO` instances); the returned list is unmodifiable; the input list keeps its content and order.
-- [ ] `apply(null, NO_FILTER)` and `apply(List.of(), NO_FILTER)` return an empty list.
-- [ ] For any input, the result of `NO_FILTER` contains the same entries as the union of `MORE_THAN_FIVE_WORDS` and `UP_TO_FIVE_WORDS`.
-- [ ] The existing `EntryFilterTest` and `EntryFiltererTest` cases for the two word-count filters pass unmodified.
-- [ ] `EntryFilterer`, `WordCounter`, `EntryVO` and every `build.gradle` are unchanged.
-- [ ] `docs/business-rules.md` documents `NO_FILTER` in sections 2, 3 and 4, including `GET /entries`.
-- [ ] `CLAUDE.md` has no "Future ideas" section about the unfiltered endpoint and its overview, step 2 and step 10 mention the third option.
-- [ ] SPEC 07 lists `NO_FILTER` among the valid `filter_applied` values.
+- [x] `./gradlew build` finishes without errors.
+- [x] `EntryFilter.values()` has exactly `MORE_THAN_FIVE_WORDS`, `UP_TO_FIVE_WORDS` and `NO_FILTER`.
+- [x] `NO_FILTER.matches(n)` is `true` for any `n >= 0`.
+- [x] `EntryFilterer.apply(entries, NO_FILTER)` returns every entry of the input exactly once, ordered by `rank` ascending, even when the input is not in rank order.
+- [x] Entries are returned unchanged (same `EntryVO` instances); the returned list is unmodifiable; the input list keeps its content and order.
+- [x] `apply(null, NO_FILTER)` and `apply(List.of(), NO_FILTER)` return an empty list.
+- [x] For any input, the result of `NO_FILTER` contains the same entries as the union of `MORE_THAN_FIVE_WORDS` and `UP_TO_FIVE_WORDS`.
+- [x] The existing `EntryFilterTest` and `EntryFiltererTest` cases for the two word-count filters pass unmodified.
+- [x] `EntryFilterer`, `WordCounter`, `EntryVO` and every `build.gradle` are unchanged.
+- [x] `docs/business-rules.md` documents `NO_FILTER` in sections 2, 3 and 4, including `GET /entries`.
+- [x] `CLAUDE.md` has no "Future ideas" section about the unfiltered endpoint and its overview, step 2 and step 10 mention the third option.
+- [x] SPEC 07 lists `NO_FILTER` among the valid `filter_applied` values.
 
 ## Decisions
 
