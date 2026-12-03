@@ -1,6 +1,6 @@
 # SPEC 09 — Entry service orchestration
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 05, SPEC 06, SPEC 07, SPEC 08
 > **Date:** 2026-12-02
 > **Objective:** Add `IEntryService` / `EntryService`, which gets the entries from `EntryCache`, applies the requested `EntryFilter`, records exactly one `usage_log` row (also when the request fails) and returns the filtered list.
@@ -88,23 +88,23 @@ Rules (to be written in `docs/business-rules.md`, section 3):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors (Docker running).
-- [ ] `getEntries(MORE_THAN_FIVE_WORDS, ...)` over a cache hit returns the same list as `EntryFilterer.apply(entries, MORE_THAN_FIVE_WORDS)` and saves one row with `status = OK`, `source = CACHE`, `filter_applied = MORE_THAN_FIVE_WORDS` and `result_count` equal to the list size.
-- [ ] When the cache reports `LIVE`, the saved row has `source = LIVE`.
-- [ ] The three `EntryFilter` values (`MORE_THAN_FIVE_WORDS`, `UP_TO_FIVE_WORDS`, `NO_FILTER`) each produce a row with their own name in `filter_applied`.
-- [ ] A filter that matches nothing returns an empty list and saves an `OK` row with `result_count = 0`.
-- [ ] When `EntryCache.get()` throws `SourceUnavailableException`, the same instance is rethrown and one row is saved with `status = ERROR`, `source = null`, `result_count = null` and `error_message` starting with `SourceUnavailableException`.
-- [ ] The same holds for `UnexpectedContentException` and for an unexpected `RuntimeException` (e.g. `IllegalStateException`).
-- [ ] If `IUsageLogRepository.save` throws on the success path, `getEntries` still returns the filtered list and does not throw.
-- [ ] If `IUsageLogRepository.save` throws on the error path, the original exception (not the persistence one) reaches the caller.
-- [ ] `getEntries(null, ...)` throws `NullPointerException` and saves no row.
-- [ ] `requested_at` equals the `Clock` instant at the start of the call and `duration_ms` equals the elapsed time of a controllable `Clock` in the unit test (no `Thread.sleep`).
-- [ ] `clientIp` and `userAgent` reach the saved row; `null` values are accepted.
-- [ ] Exactly one `save` per call in every case above (`verify(repository, times(1))`).
-- [ ] The integration test shows the row committed in PostgreSQL without a surrounding test transaction, with the expected `filter_applied`, `source`, `status` and `result_count`.
-- [ ] `EntryService` has no dependency on `HttpServletRequest` or any Spring web class.
-- [ ] `EntryCache`, `EntryFilterer`, `UsageLogEntity` and the Flyway migration are unchanged; no `build.gradle` changes.
-- [ ] `docs/business-rules.md`, section 3, documents the flow, the `OK` / `ERROR` row contents and the logging-failure rule.
+- [x] `./gradlew build` finishes without errors (Docker running).
+- [x] `getEntries(MORE_THAN_FIVE_WORDS, ...)` over a cache hit returns the same list as `EntryFilterer.apply(entries, MORE_THAN_FIVE_WORDS)` and saves one row with `status = OK`, `source = CACHE`, `filter_applied = MORE_THAN_FIVE_WORDS` and `result_count` equal to the list size.
+- [x] When the cache reports `LIVE`, the saved row has `source = LIVE`.
+- [x] The three `EntryFilter` values (`MORE_THAN_FIVE_WORDS`, `UP_TO_FIVE_WORDS`, `NO_FILTER`) each produce a row with their own name in `filter_applied`.
+- [x] A filter that matches nothing returns an empty list and saves an `OK` row with `result_count = 0`.
+- [x] When `EntryCache.get()` throws `SourceUnavailableException`, the same instance is rethrown and one row is saved with `status = ERROR`, `source = null`, `result_count = null` and `error_message` starting with `SourceUnavailableException`.
+- [x] The same holds for `UnexpectedContentException` and for an unexpected `RuntimeException` (e.g. `IllegalStateException`).
+- [x] If `IUsageLogRepository.save` throws on the success path, `getEntries` still returns the filtered list and does not throw.
+- [x] If `IUsageLogRepository.save` throws on the error path, the original exception (not the persistence one) reaches the caller.
+- [x] `getEntries(null, ...)` throws `NullPointerException` and saves no row.
+- [x] `requested_at` equals the `Clock` instant at the start of the call and `duration_ms` equals the elapsed time of a controllable `Clock` in the unit test (no `Thread.sleep`).
+- [x] `clientIp` and `userAgent` reach the saved row; `null` values are accepted.
+- [x] Exactly one `save` per call in every case above (`verify(repository, times(1))`).
+- [x] The integration test shows the row committed in PostgreSQL without a surrounding test transaction, with the expected `filter_applied`, `source`, `status` and `result_count`.
+- [x] `EntryService` has no dependency on `HttpServletRequest` or any Spring web class.
+- [x] `EntryCache`, `EntryFilterer`, `UsageLogEntity` and the Flyway migration are unchanged; no `build.gradle` changes.
+- [x] `docs/business-rules.md`, section 3, documents the flow, the `OK` / `ERROR` row contents and the logging-failure rule.
 
 ## Decisions
 
