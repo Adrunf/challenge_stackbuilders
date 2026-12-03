@@ -91,7 +91,7 @@ Every request to a filter endpoint produces **exactly one** `usage_log` row, inc
 | `source` | `VARCHAR(10)` | yes | `LIVE` (fetched from HN) or `CACHE`; null if the fetch failed |
 | `status` | `VARCHAR(10)` | no | `OK` or `ERROR` |
 | `result_count` | `INTEGER` | yes | Number of entries returned; null on error |
-| `duration_ms` | `BIGINT` | no | Total processing time of the request |
+| `duration_ms` | `BIGINT` | no | Processing time of the service call |
 | `error_message` | `VARCHAR(500)` | yes | Short error description when `status = ERROR` |
 | `client_ip` | `VARCHAR(45)` | yes | Caller IP (fits IPv6) |
 | `user_agent` | `VARCHAR(255)` | yes | Caller `User-Agent`, truncated |
@@ -103,7 +103,17 @@ The migration must also run `CREATE SCHEMA IF NOT EXISTS challenge_app`.
 
 ### Mapping
 - `UsageLogEntity` maps `challenge_app.usage_log`; enums are stored as strings (`@Enumerated(EnumType.STRING)`), never ordinals.
-- Repository: `IUsageLogRepository` (client) + QueryDSL implementation extending `JPAQueryDslBaseRepository` (core); only `save` is required.
+- Repository: `IUsageLogRepository` (client) + QueryDSL implementation extending `JPAQueryDslBaseRepository` (core, `@Transactional`); only `save` is required.
+
+### Recording (`EntryService`)
+- Flow per call: get entries (cache or live) -> apply the filter -> record usage -> return the filtered list.
+- Exactly one row is saved per call, with `status = OK` or `ERROR`. The row is saved by the repository in its own transaction (`@Transactional` on `JPAQueryDslBaseRepository`); `EntryService` itself is not transactional.
+- `OK` row: `source` is what the cache reports (`LIVE` or `CACHE`), `result_count` is the size of the filtered list (can be `0`), `error_message` is null.
+- `ERROR` row: any `RuntimeException` from the cache or the filter is recorded and rethrown unchanged. `source` and `result_count` are null; `error_message` is `"<ExceptionSimpleName>: <message>"` (only the class name when there is no message), truncated to 500 characters. Stack traces are never stored.
+- `requested_at` is the instant at the start of the call; `duration_ms` is the time from then until the row is built (the service call, not the HTTP layer).
+- A failure while saving the row is logged at ERROR and swallowed: the caller still gets the filtered list, or the original exception on the error path.
+- A `null` filter is a programming error: `NullPointerException` and no row (`filter_applied` is `NOT NULL`).
+- `client_ip` and `user_agent` are stored as received (`null` allowed); the entity truncates `user_agent`.
 
 ### Why PostgreSQL
 Already part of the base stack and Docker setup; gives durable, queryable usage data (counts per filter, cache hit ratio, latency) at no extra infrastructure cost.
