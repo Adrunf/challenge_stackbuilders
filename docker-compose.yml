@@ -35,5 +35,14 @@ services:
     ports:
       - "8081:8081"
 
+  web:
+    build: ./web
+    container_name: hn-crawler-web
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "3000:80"
+
 volumes:
   hn-crawler-db-data:

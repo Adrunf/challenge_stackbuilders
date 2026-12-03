@@ -18,6 +18,7 @@
 - **Two filters + unfiltered option** based on the title word count.
 - **Usage tracking**: one `usage_log` row per request, including failures.
 - **In-memory cache** (Caffeine, 2 min TTL) so HN is hit at most once per TTL.
+- **Web UI** (React): three buttons and a table at `http://localhost:3000`.
 - **Health check** at `/actuator/health`.
 
 ## 🔌 API
@@ -55,7 +56,7 @@ cp .env.example .env      # set POSTGRES_PASSWORD
 docker compose up --build
 ```
 
-Starts PostgreSQL 17 and the app on port `8081`; no local JDK needed.
+Starts PostgreSQL 17, the app on port `8081` and the UI on **http://localhost:3000** (nginx proxies `/entries` to the app). No local JDK or Node needed.
 
 ### Local
 
@@ -66,7 +67,14 @@ SPRING_PROFILES_ACTIVE=dev ./gradlew :app-base-services:bootRun
 ./gradlew build                                           # build + tests
 ```
 
-Requires **JDK 21**.
+Requires **JDK 21**. For the UI in development (needs Node 22+), with the backend running on `8081`:
+
+```bash
+cd web
+npm install
+npm run dev     # http://localhost:5173, proxies /entries to :8081
+npm test        # Vitest + Testing Library
+```
 
 ## 🧱 Stack
 
@@ -76,8 +84,9 @@ Requires **JDK 21**.
 | Scraping | Jsoup |
 | Cache | Caffeine |
 | Persistence | PostgreSQL 17, Flyway, QueryDSL-JPA (Hibernate as JPA engine) |
-| Ops | Spring Boot Actuator, Docker multi-stage build, Docker Compose |
-| Tests | JUnit 5, Mockito, Testcontainers |
+| Frontend | React 19, Vite, TypeScript, served by nginx |
+| Ops | Spring Boot Actuator, Docker multi-stage builds, Docker Compose |
+| Tests | JUnit 5, Mockito, Testcontainers, Vitest, Testing Library |
 
 ## 🗂️ Architecture
 

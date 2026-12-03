@@ -6,7 +6,7 @@ Guidance for Claude Code when working in this repository.
 
 Coding challenge: a web scraper for https://news.ycombinator.com/ ("HN") that extracts the **first 30 entries** (rank, title, points, comments), exposes **two filters** over them (plus an unfiltered option that returns all entries), and **stores usage data** for every request.
 
-Stack: Spring Boot 3.2, Java 21, PostgreSQL 17, Flyway, QueryDSL-JPA (Hibernate is only the JPA engine underneath), Jsoup, Caffeine, JUnit 5 + Mockito. Multi-module Gradle build; group `com.ec.app`, code under `com.ec.app.microservices`. Documentation, code, comments and commit messages are in **English**.
+Stack: Spring Boot 3.2, Java 21, PostgreSQL 17, Flyway, QueryDSL-JPA (Hibernate is only the JPA engine underneath), Jsoup, Caffeine, JUnit 5 + Mockito. Optional UI: React + Vite + TypeScript in `web/` (Vitest), outside the Gradle build. Multi-module Gradle build; group `com.ec.app`, code under `com.ec.app.microservices`. Documentation, code, comments and commit messages are in **English**.
 
 ## Business rules (source of truth)
 
@@ -20,6 +20,8 @@ All behavior is specified in `docs/business-rules.md`, with one section per area
 ./gradlew :app-base-services:test
 ./gradlew compileJava                    # regenerates QueryDSL Q-classes
 docker compose up -d                     # local PostgreSQL 17 (copy .env.example to .env first)
+cd web && npm run dev                    # React UI on :5173, proxies /entries to :8081
+cd web && npm test                       # UI tests (Vitest)
 ```
 
 - Gradle needs JDK 17+; use **JDK 21**.
@@ -61,7 +63,7 @@ Work incrementally: **one step = one commit** (Conventional Commits, e.g. `feat(
 10. **REST API** – controller with three endpoints (`/entries/long-titles`, `/entries/short-titles` and the unfiltered `/entries`), error handling and response envelope (see API in `docs/business-rules.md`).
 11. **Docker** – verify `docker compose up` + `Dockerfile` run the app end to end.
 12. **README** – how to run, endpoints, design decisions and trade-offs (cache TTL, why QueryDSL-JPA, why Postgres for usage data, edge cases chosen), `robots.txt` note, AI-usage note.
-13. **(Optional, last)** Angular UI: one page with two filter buttons and a table. Only if time remains; the backend quality matters more.
+13. **(Optional, last)** React UI (`web/`, SPEC 12): one page with three buttons (long titles, short titles, all) and a table, served by nginx as the `web` compose service. Only if time remains; the backend quality matters more.
 
 ## Non-goals
 
