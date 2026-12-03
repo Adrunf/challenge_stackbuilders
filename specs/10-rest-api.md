@@ -1,6 +1,6 @@
 # SPEC 10 — REST API
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 08, SPEC 09
 > **Date:** 2026-12-02
 > **Objective:** Add `EntryController` with `GET /entries/long-titles`, `GET /entries/short-titles` and `GET /entries`, each delegating to `IEntryService` with one `EntryFilter`, and make `GlobalExceptionHandler` answer every error with the `Response<Void>` envelope (`502` for HN failures, `500` for anything else).
@@ -87,20 +87,20 @@ Rules (to be written in `docs/business-rules.md`, section 4):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors (Docker running).
-- [ ] `GET /entries` calls `getEntries(NO_FILTER, ...)`, `GET /entries/long-titles` calls it with `MORE_THAN_FIVE_WORDS` and `GET /entries/short-titles` with `UP_TO_FIVE_WORDS` (`verify` on the mocked service, exactly one call each).
-- [ ] A success returns HTTP `200` with `$.message == "OK"`, `$.code == 200` and `$.data` equal to the list given by the service, each item with `rank`, `title`, `points` and `comments`, in the service's order.
-- [ ] An empty list from the service returns `200` with `$.data == []`.
-- [ ] The controller passes `request.getRemoteAddr()` and the `User-Agent` header to the service; a request without `User-Agent` passes `null`; an `X-Forwarded-For` header does not change `clientIp`.
-- [ ] `SourceUnavailableException` -> HTTP `502`, `$.message == "Source unavailable"`, `$.code == 502`, `$.data == null`.
-- [ ] `UnexpectedContentException` -> HTTP `502`, `$.message == "Source returned unexpected content"`, `$.code == 502`.
-- [ ] An unexpected `RuntimeException` (e.g. `IllegalStateException("secret detail")`) -> HTTP `500`, `$.message == "Generic error"`, `$.code == 500`, and the response body does not contain `secret detail` or a stack trace.
-- [ ] `POST /entries` -> HTTP `405` and `GET /unknown` -> HTTP `404`, both with the envelope (`$.code` equal to the status), not `500`.
-- [ ] `Response` for errors has no `timestamp`, `path` or `error` fields (the old `Map` format is gone).
-- [ ] `EntryController` contains no filtering, counting or sorting logic and does not touch the repository, cache or `usage_log`.
-- [ ] `IEntryService`, `EntryService`, `EntryCache`, `EntryFilterer`, the entities and the Flyway migration are unchanged; no `build.gradle` changes.
-- [ ] Manual smoke check: the three endpoints answer `200` against the running app and each call adds exactly one `usage_log` row with the matching `filter_applied`.
-- [ ] `docs/business-rules.md`, section 4, documents the success message, the error envelope, the Spring MVC errors and the `clientIp` rule.
+- [x] `./gradlew build` finishes without errors (Docker running).
+- [x] `GET /entries` calls `getEntries(NO_FILTER, ...)`, `GET /entries/long-titles` calls it with `MORE_THAN_FIVE_WORDS` and `GET /entries/short-titles` with `UP_TO_FIVE_WORDS` (`verify` on the mocked service, exactly one call each).
+- [x] A success returns HTTP `200` with `$.message == "OK"`, `$.code == 200` and `$.data` equal to the list given by the service, each item with `rank`, `title`, `points` and `comments`, in the service's order.
+- [x] An empty list from the service returns `200` with `$.data == []`.
+- [x] The controller passes `request.getRemoteAddr()` and the `User-Agent` header to the service; a request without `User-Agent` passes `null`; an `X-Forwarded-For` header does not change `clientIp`.
+- [x] `SourceUnavailableException` -> HTTP `502`, `$.message == "Source unavailable"`, `$.code == 502`, `$.data == null`.
+- [x] `UnexpectedContentException` -> HTTP `502`, `$.message == "Source returned unexpected content"`, `$.code == 502`.
+- [x] An unexpected `RuntimeException` (e.g. `IllegalStateException("secret detail")`) -> HTTP `500`, `$.message == "Generic error"`, `$.code == 500`, and the response body does not contain `secret detail` or a stack trace.
+- [x] `POST /entries` -> HTTP `405` and `GET /unknown` -> HTTP `404`, both with the envelope (`$.code` equal to the status), not `500`.
+- [x] `Response` for errors has no `timestamp`, `path` or `error` fields (the old `Map` format is gone).
+- [x] `EntryController` contains no filtering, counting or sorting logic and does not touch the repository, cache or `usage_log`.
+- [x] `IEntryService`, `EntryService`, `EntryCache`, `EntryFilterer`, the entities and the Flyway migration are unchanged; no `build.gradle` changes.
+- [x] Manual smoke check: the three endpoints answer `200` against the running app and each call adds exactly one `usage_log` row with the matching `filter_applied`.
+- [x] `docs/business-rules.md`, section 4, documents the success message, the error envelope, the Spring MVC errors and the `clientIp` rule.
 
 ## Decisions
 
