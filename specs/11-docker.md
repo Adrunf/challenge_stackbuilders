@@ -1,6 +1,6 @@
 # SPEC 11 — Docker end to end
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 07, SPEC 10
 > **Date:** 2026-12-03
 > **Objective:** Make `docker compose up --build` start PostgreSQL 17 and the app together from a clean clone (multi-stage `Dockerfile`, `app` service in `docker-compose.yml`, `/actuator/health`), and verify by hand that the three endpoints work and write `usage_log` rows.
@@ -86,22 +86,22 @@ Rules (to be written in `docs/business-rules.md`, section 4):
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors (Docker running).
-- [ ] `docker build .` succeeds from a clean tree: no `build/` directory and no prebuilt JAR on the host.
-- [ ] The final image is based on `gcr.io/distroless/java21-debian12` and contains no `.env` file (`docker run --rm --entrypoint ...` is not possible on distroless; check with `docker history` / `.dockerignore` content instead).
-- [ ] `.dockerignore` excludes `.env`, `.git`, `.gradle`, `.idea` and `build`.
-- [ ] `.env.example` is tracked by git, `.env` is not, and `.env.example` has the four variables with placeholder values only.
-- [ ] `docker compose up --build -d` starts `db` and `app`; `app` starts only after `db` reports healthy, and `docker compose ps` shows both running.
-- [ ] Smoke: `curl -i http://localhost:8081/actuator/health` returns `200` with `"status":"UP"`.
-- [ ] Smoke: `curl http://localhost:8081/entries` returns `200`, `$.code == 200`, `$.message == "OK"` and `$.data` has 30 items, each with `rank`, `title`, `points` and `comments` (HN reachable from the container).
-- [ ] Smoke: `GET /entries/long-titles` and `GET /entries/short-titles` return `200`, and their lists together contain the same 30 ranks as `/entries`.
-- [ ] Smoke: after the three calls, `docker compose exec db psql -U <user> -d <db> -c "SELECT filter_applied, status, source FROM challenge_app.usage_log"` shows exactly 3 rows, one per filter, all `OK`; the first is `LIVE` and the others `CACHE` (cache TTL 120 s).
-- [ ] Smoke: the Flyway migration `V1` ran on the fresh volume (`challenge_app.flyway_schema_history` has one successful row).
-- [ ] Smoke: `docker compose stop db` then `curl -i http://localhost:8081/actuator/health` returns `503`; after `docker compose start db` it returns `200` again.
-- [ ] `GET /actuator/env`, `/actuator/beans` and `/actuator/metrics` return `404`; only `health` is exposed.
-- [ ] `/actuator/health` calls leave `usage_log` unchanged (row count before equals row count after).
-- [ ] The application code (controller, service, cache, fetcher, parser, filterer, entities, migrations) is unchanged; only `build.gradle` (actuator), `application.yaml`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example` and `docs/business-rules.md` change.
-- [ ] `docs/business-rules.md`, section 4, documents `/actuator/health`, its non-envelope response and the fact that it is not logged.
+- [x] `./gradlew build` finishes without errors (Docker running).
+- [x] `docker build .` succeeds from a clean tree: no `build/` directory and no prebuilt JAR on the host.
+- [x] The final image is based on `gcr.io/distroless/java21-debian12` and contains no `.env` file (`docker run --rm --entrypoint ...` is not possible on distroless; check with `docker history` / `.dockerignore` content instead).
+- [x] `.dockerignore` excludes `.env`, `.git`, `.gradle`, `.idea` and `build`.
+- [x] `.env.example` is tracked by git, `.env` is not, and `.env.example` has the four variables with placeholder values only.
+- [x] `docker compose up --build -d` starts `db` and `app`; `app` starts only after `db` reports healthy, and `docker compose ps` shows both running.
+- [x] Smoke: `curl -i http://localhost:8081/actuator/health` returns `200` with `"status":"UP"`.
+- [x] Smoke: `curl http://localhost:8081/entries` returns `200`, `$.code == 200`, `$.message == "OK"` and `$.data` has 30 items, each with `rank`, `title`, `points` and `comments` (HN reachable from the container).
+- [x] Smoke: `GET /entries/long-titles` and `GET /entries/short-titles` return `200`, and their lists together contain the same 30 ranks as `/entries`.
+- [x] Smoke: after the three calls, `docker compose exec db psql -U <user> -d <db> -c "SELECT filter_applied, status, source FROM challenge_app.usage_log"` shows exactly 3 rows, one per filter, all `OK`; the first is `LIVE` and the others `CACHE` (cache TTL 120 s).
+- [x] Smoke: the Flyway migration `V1` ran on the fresh volume (`challenge_app.flyway_schema_history` has one successful row).
+- [x] Smoke: `docker compose stop db` then `curl -i http://localhost:8081/actuator/health` returns `503`; after `docker compose start db` it returns `200` again.
+- [x] `GET /actuator/env`, `/actuator/beans` and `/actuator/metrics` return `404`; only `health` is exposed.
+- [x] `/actuator/health` calls leave `usage_log` unchanged (row count before equals row count after).
+- [x] The application code (controller, service, cache, fetcher, parser, filterer, entities, migrations) is unchanged; only `build.gradle` (actuator), `application.yaml`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example` and `docs/business-rules.md` change.
+- [x] `docs/business-rules.md`, section 4, documents `/actuator/health`, its non-envelope response and the fact that it is not logged.
 
 ## Decisions
 
