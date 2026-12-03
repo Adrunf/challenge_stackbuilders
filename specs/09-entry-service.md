@@ -16,7 +16,7 @@ Steps 3 to 8 produced the pieces (cache, filterer, usage repository) but nothing
 - `IEntryService` in `app-base-client`, package `com.ec.app.microservices.entry`, with one method: `List<EntryVO> getEntries(EntryFilter filter, String clientIp, String userAgent)`.
 - `EntryService` in `app-base-core`, package `com.ec.app.microservices.entry`, implementing it with `EntryCache`, `EntryFilterer`, `IUsageLogRepository` and a `Clock`.
 - A `Clock` bean (`Clock.systemUTC()`) in `BaseAppConfiguration`, used for `requestedAt` and `duration_ms`.
-- `@Transactional` on `UsageLogRepository` so `save` commits on its own outside any other transaction.
+- `@Transactional` on the base class `JPAQueryDslBaseRepository` so `save` commits on its own outside any other transaction (a first attempt on `UsageLogRepository` had no effect, see Decisions).
 - Recording of one `usage_log` row for every call: `OK` rows and `ERROR` rows (any `RuntimeException` from the cache or the filterer).
 - Swallowing and logging (SLF4J, level ERROR) any exception thrown while saving the row.
 - Unit tests with Mockito and one integration test against PostgreSQL 17 (Testcontainers, as in SPEC 07).
@@ -78,7 +78,7 @@ Rules (to be written in `docs/business-rules.md`, section 3):
 ## Implementation plan
 
 1. Add the `Clock` bean (`Clock.systemUTC()`) to `BaseAppConfiguration`. Verify: `./gradlew compileJava` compiles.
-2. Add `@Transactional` to the `UsageLogRepository` class. Verify: `./gradlew :app-base-services:test` keeps `UsageLogPersistenceTest` green (Docker running).
+2. Add `@Transactional` to `JPAQueryDslBaseRepository`. Verify: `./gradlew :app-base-services:test` keeps `UsageLogPersistenceTest` green (Docker running). Step 7 proves it works outside a test transaction.
 3. Create `IEntryService` in `app-base-client`. Verify: `./gradlew compileJava`.
 4. Create `EntryService` in `app-base-core` with the success path: cache -> `EntryFilterer.apply` -> save `OK` row -> return. Verify: `./gradlew compileJava`.
 5. Add the error path (record `ERROR`, rethrow the same exception) and the swallowing of save failures. Verify: `./gradlew compileJava`.
@@ -117,7 +117,8 @@ Rules (to be written in `docs/business-rules.md`, section 3):
 - **Yes:** `IEntryService` in `client` even with one implementation. It is the project convention (`I*Service` in `client`, implementation in `core`) and lets the controller depend on the contract.
 - **Yes:** inject a `Clock` for `requestedAt` and duration. Tests are deterministic and need no sleeping.
 - **No:** `System.nanoTime()`. It is monotonic but cannot be controlled in tests.
-- **Yes:** `@Transactional` on `UsageLogRepository`. `save` runs in its own transaction, so a log failure cannot affect the request and the row is committed even though the service itself is not transactional.
+- **Yes:** `@Transactional` on the base class `JPAQueryDslBaseRepository`. `save` runs in its own transaction, so a log failure cannot affect the request and the row is committed even though the service itself is not transactional. Found in step 7: the annotation on `UsageLogRepository` had no effect, because Spring looks for the class-level annotation on the class that declares the method and `save` is declared in the base class.
+- **No:** `@Transactional` on `UsageLogRepository` only (it does not cover the inherited `save`), overriding `save` there (leaves `update` and `delete` without a transaction) and a `TransactionTemplate` in `EntryService` (moves the responsibility out of the repository).
 - **No:** `@Transactional` on `EntryService`. The request touches no database data besides the log row; a service-wide transaction would be rolled back or marked rollback-only by a failed save.
 - **Yes:** swallow save failures with `log.error(..., ex)`. It applies the business rule; the log holds the stack trace, the database never does.
 - **Yes:** `error_message` is `"<SimpleName>: <message>"`. Short, useful for counting error types, truncated by the entity.
@@ -130,7 +131,7 @@ Rules (to be written in `docs/business-rules.md`, section 3):
 
 | Risk | Mitigation |
 | --- | --- |
-| `save` fails with "no transaction in progress" when called outside a transaction | `@Transactional` on `UsageLogRepository` (step 2) and an integration test without `@Transactional` (step 7). |
+| `save` fails with "no transaction in progress" when called outside a transaction | `@Transactional` on `JPAQueryDslBaseRepository` (step 2) and an integration test without `@Transactional` (step 7); that test is what caught the ineffective annotation on the subclass. |
 | CGLIB proxy of `UsageLogRepository` breaks injection (class needs a no-arg constructor and is not `final`) | It already has a no-arg constructor and is not final; step 2 re-runs `UsageLogPersistenceTest`. |
 | A slow database delays every response because the row is saved synchronously | Accepted for this challenge scope (one insert); async logging is out of scope and documented as a trade-off in the README (step 12). |
 | `error_message` leaks internal details from exception messages | Only the class name and message are stored, never the stack trace; the entity truncates to 500 characters. Messages of the domain exceptions describe HN, not internals. |
