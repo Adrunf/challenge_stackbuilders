@@ -81,7 +81,7 @@ Defined once in the `EntryFilter` enum; each value carries its predicate and its
 
 Every request to a filter endpoint produces **exactly one** `usage_log` row, including failed requests. A persistence failure while logging must not break the API response (log the error and continue).
 
-### Table `base_app.usage_log` (Flyway `V1__create_usage_log.sql`)
+### Table `challenge_app.usage_log` (Flyway `V1__create_usage_log.sql`)
 
 | Column | Type | Null | Description |
 |---|---|---|---|
@@ -99,10 +99,10 @@ Every request to a filter endpoint produces **exactly one** `usage_log` row, inc
 Indexes: `idx_usage_log_requested_at (requested_at)`, `idx_usage_log_filter_applied (filter_applied)`.
 Constraints: `CHECK (status IN ('OK','ERROR'))`, `CHECK (source IN ('LIVE','CACHE'))`.
 
-The migration must also run `CREATE SCHEMA IF NOT EXISTS base_app`.
+The migration must also run `CREATE SCHEMA IF NOT EXISTS challenge_app`.
 
 ### Mapping
-- `UsageLogEntity` maps `base_app.usage_log`; enums are stored as strings (`@Enumerated(EnumType.STRING)`), never ordinals.
+- `UsageLogEntity` maps `challenge_app.usage_log`; enums are stored as strings (`@Enumerated(EnumType.STRING)`), never ordinals.
 - Repository: `IUsageLogRepository` (client) + QueryDSL implementation extending `JPAQueryDslBaseRepository` (core); only `save` is required.
 
 ### Why PostgreSQL

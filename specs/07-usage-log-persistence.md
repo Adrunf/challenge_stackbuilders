@@ -13,7 +13,7 @@ Every request to a filter endpoint must leave exactly one `usage_log` row, inclu
 
 **In:**
 
-- Migration `app-base-services/src/main/resources/db/migration/V1__create_usage_log.sql` (schema `base_app`, table, indexes, CHECK constraints).
+- Migration `app-base-services/src/main/resources/db/migration/V1__create_usage_log.sql` (schema `challenge_app`, table, indexes, CHECK constraints).
 - `UsageStatus`: enum `OK`, `ERROR` in `app-base-client`, package `com.ec.app.microservices.usage`.
 - `UsageLogEntity` in `app-base-client`, package `com.ec.app.microservices.usage`, with a static factory that truncates `userAgent` (255) and `errorMessage` (500) and sets `requestedAt`.
 - `IUsageLogRepository` in `app-base-client`, package `com.ec.app.microservices.usage` (only `save`, inherited from `IQueryDslBaseRepository<UsageLogEntity>`).
@@ -36,9 +36,9 @@ Every request to a filter endpoint must leave exactly one `usage_log` row, inclu
 Migration `V1__create_usage_log.sql`, exactly as in `docs/business-rules.md`, section 3:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS base_app;
+CREATE SCHEMA IF NOT EXISTS challenge_app;
 
-CREATE TABLE base_app.usage_log (
+CREATE TABLE challenge_app.usage_log (
     usage_log_id   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     requested_at   TIMESTAMPTZ  NOT NULL,
     filter_applied VARCHAR(30)  NOT NULL,
@@ -53,8 +53,8 @@ CREATE TABLE base_app.usage_log (
     CONSTRAINT ck_usage_log_source CHECK (source IN ('LIVE', 'CACHE'))
 );
 
-CREATE INDEX idx_usage_log_requested_at   ON base_app.usage_log (requested_at);
-CREATE INDEX idx_usage_log_filter_applied ON base_app.usage_log (filter_applied);
+CREATE INDEX idx_usage_log_requested_at   ON challenge_app.usage_log (requested_at);
+CREATE INDEX idx_usage_log_filter_applied ON challenge_app.usage_log (filter_applied);
 ```
 
 `app-base-client/src/main/java/com/ec/app/microservices/usage/UsageStatus.java`:
@@ -67,7 +67,7 @@ public enum UsageStatus { OK, ERROR }
 
 ```java
 @Entity
-@Table(name = "usage_log", schema = "base_app")
+@Table(name = "usage_log", schema = "challenge_app")
 public class UsageLogEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "usage_log_id") private Long id;
@@ -118,7 +118,7 @@ Rules:
 1. Add Testcontainers to the root `dependencyManagement` (`org.testcontainers:postgresql`, `org.testcontainers:junit-jupiter`, `org.springframework.boot:spring-boot-testcontainers`) and as `testImplementation` in `app-base-services/build.gradle`. Verify: `./gradlew :app-base-services:compileTestJava` compiles.
 2. Create `UsageStatus` and `UsageLogEntity` in `app-base-client`. Verify: `./gradlew compileJava` compiles and regenerates `QUsageLogEntity`.
 3. Create `IUsageLogRepository` (client) and `UsageLogRepository` (core). Verify: `./gradlew compileJava`.
-4. Create `V1__create_usage_log.sql` in `app-base-services/src/main/resources/db/migration/`. Check that datasource, Flyway (`schemas: base_app`) and entity scanning are configured in `application*.yaml` / `BaseAppConfiguration`; add only what is missing. Verify: `./gradlew :app-base-services:processResources`.
+4. Create `V1__create_usage_log.sql` in `app-base-services/src/main/resources/db/migration/`. Check that datasource, Flyway (`schemas: challenge_app`) and entity scanning are configured in `application*.yaml` / `BaseAppConfiguration`; add only what is missing. Verify: `./gradlew :app-base-services:processResources`.
 5. Create `UsageLogPersistenceTest` in `app-base-services/src/test/java/com/ec/app/microservices/usage/` (`@SpringBootTest` + `@Testcontainers` + `postgres:17` with `@ServiceConnection`, profile without `.env`). Verify: `./gradlew :app-base-services:test` is green with Docker running.
 6. Create `UsageLogEntityTest` (plain JUnit 5 + AssertJ, no Spring) for `of(...)`: truncation and null rules. Verify: `./gradlew :app-base-services:test` is green.
 7. Compare `docs/business-rules.md` section 3 with the implemented behavior; update it in the same commit if they differ. Verify: `./gradlew build` is green.
@@ -127,7 +127,7 @@ Rules:
 
 - [ ] `./gradlew build` finishes without errors (Docker running).
 - [ ] Flyway applies `V1__create_usage_log.sql` on an empty PostgreSQL 17 and the Spring context starts with `ddl-auto: validate`.
-- [ ] Table `base_app.usage_log` has exactly the columns, types and nullability listed in `docs/business-rules.md`, section 3.
+- [ ] Table `challenge_app.usage_log` has exactly the columns, types and nullability listed in `docs/business-rules.md`, section 3.
 - [ ] Indexes `idx_usage_log_requested_at` and `idx_usage_log_filter_applied` exist.
 - [ ] Saving a successful row (`LIVE`, `OK`, `result_count` set) and reading it back returns the same values, with a generated `usage_log_id`.
 - [ ] Saving a failed row (`source = null`, `ERROR`, `result_count = null`, `error_message` set) persists with those columns null.

@@ -7,6 +7,8 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate        # nunca update/create: las tablas las crea Flyway
+  flyway:
+    schemas: challenge_app           # también aloja la tabla de historial de Flyway
 
 hn:
   url: https://news.ycombinator.com/

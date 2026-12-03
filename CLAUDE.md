@@ -41,7 +41,7 @@ Each feature uses the **same sub-package name** across modules (e.g. `entry`, `u
 
 - Repositories are QueryDSL, not Spring Data interfaces: extend `config.JPAQueryDslBaseRepository<T>` and implement the matching `I*Repository`.
 - Controllers return `Response<T>` wrapped in `ResponseEntity`.
-- `ddl-auto: validate`: every schema change needs a Flyway migration (schema `base_app`).
+- `ddl-auto: validate`: every schema change needs a Flyway migration (schema `challenge_app`).
 - Business rules live in plain Java classes (no Spring, no I/O) so they are trivially unit-testable. Parsing takes an HTML `String`/`Document`; only a thin fetcher touches the network.
 - No duplicated logic: both filters are defined once (see Filtering in `docs/business-rules.md`) and reused by the service, the usage log and the tests.
 

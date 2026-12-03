@@ -22,7 +22,7 @@ import java.util.Objects;
  * the column limits so a caller cannot cause a failed INSERT.
  */
 @Entity
-@Table(name = "usage_log", schema = "base_app")
+@Table(name = "usage_log", schema = "challenge_app")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED) // JPA
 public class UsageLogEntity {
