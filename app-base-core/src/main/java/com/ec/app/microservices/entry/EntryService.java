@@ -5,6 +5,8 @@ import com.ec.app.microservices.entry.vo.EntryVO;
 import com.ec.app.microservices.usage.IUsageLogRepository;
 import com.ec.app.microservices.usage.UsageLogEntity;
 import com.ec.app.microservices.usage.UsageStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -19,6 +21,8 @@ import java.util.Objects;
  */
 @Service
 public class EntryService implements IEntryService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EntryService.class);
 
     private final EntryCache cache;
     private final IUsageLogRepository usageLogRepository;
@@ -35,16 +39,34 @@ public class EntryService implements IEntryService {
         Objects.requireNonNull(filter, "filter");
         Instant start = clock.instant();
 
-        CachedEntries cached = cache.get();
-        List<EntryVO> result = EntryFilterer.apply(cached.entries(), filter);
-        record(start, filter, cached.source(), UsageStatus.OK, result.size(), null, clientIp, userAgent);
+        CachedEntries cached;
+        List<EntryVO> result;
+        try {
+            cached = cache.get();
+            result = EntryFilterer.apply(cached.entries(), filter);
+        } catch (RuntimeException e) {
+            recordUsage(start, filter, null, UsageStatus.ERROR, null, describe(e), clientIp, userAgent);
+            throw e;
+        }
+        recordUsage(start, filter, cached.source(), UsageStatus.OK, result.size(), null, clientIp, userAgent);
         return result;
     }
 
-    private void record(Instant start, EntryFilter filter, EntrySource source, UsageStatus status,
-                        Integer resultCount, String errorMessage, String clientIp, String userAgent) {
-        long durationMs = Duration.between(start, clock.instant()).toMillis();
-        usageLogRepository.save(UsageLogEntity.of(start, filter, source, status, resultCount, durationMs,
-                errorMessage, clientIp, userAgent));
+    /** "SimpleName: message" (just the name when there is no message); never a stack trace. */
+    private static String describe(RuntimeException e) {
+        String name = e.getClass().getSimpleName();
+        return e.getMessage() == null ? name : name + ": " + e.getMessage();
+    }
+
+    /** Saves one usage row. A failure here is logged and swallowed: logging must not break the response. */
+    private void recordUsage(Instant start, EntryFilter filter, EntrySource source, UsageStatus status,
+                             Integer resultCount, String errorMessage, String clientIp, String userAgent) {
+        try {
+            long durationMs = Duration.between(start, clock.instant()).toMillis();
+            usageLogRepository.save(UsageLogEntity.of(start, filter, source, status, resultCount, durationMs,
+                    errorMessage, clientIp, userAgent));
+        } catch (RuntimeException e) {
+            LOG.error("Could not save usage_log row (filter={}, status={})", filter, status, e);
+        }
     }
 }
