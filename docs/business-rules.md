@@ -159,5 +159,12 @@ Errors are handled centrally in `GlobalExceptionHandler`, which extends `Respons
 - It is an operational endpoint, not part of the `/entries` API: it does not use the `Response<T>` envelope and never writes a `usage_log` row (`EntryService` is not called).
 
 ### Running in Docker
-- `docker compose up --build` starts PostgreSQL 17 and the app (`app` waits for `db` to be healthy). The `Dockerfile` builds the JAR itself, so no JDK or prebuilt JAR is needed on the host.
+- `docker compose up --build` starts PostgreSQL 17, the app (`app` waits for `db` to be healthy) and the UI (`web`, on port `3000`). The `Dockerfile` builds the JAR itself, so no JDK or prebuilt JAR is needed on the host.
 - The `docker` profile reads `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` from environment variables set by compose (interpolated from `.env`); it does not read `.env` itself (`spring.config.import` exists only in the `dev` profile). `.env.example` lists the variables; `.env` is never committed nor copied into the image (`.dockerignore`).
+
+### Web UI
+- One React page in `web/` (Vite + TypeScript), served by nginx on `http://localhost:3000` (`web` service). nginx forwards `/entries` unchanged to `app:8081`, so the browser uses a single origin and the backend needs no CORS. In development, `npm run dev` (port `5173`) does the same with the Vite proxy.
+- Three buttons call `/entries/long-titles`, `/entries/short-titles` and `/entries`. The UI shows the list exactly as returned (no filtering, counting or sorting) and the states idle, loading (buttons disabled), success, empty and error.
+- On an error response the UI shows the envelope `message`; on a network failure or a body that is not the envelope it shows `Could not reach the server`.
+- Data loads only on click: every click is one request and one `usage_log` row; loading the page writes none.
+- Behind nginx the stored `client_ip` is the nginx container's address (`X-Forwarded-For` is ignored on purpose, see [Client data](#client-data)); the `User-Agent` is forwarded.
