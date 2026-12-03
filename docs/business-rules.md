@@ -131,16 +131,24 @@ Base path `/entries`, port `8081`. All responses use the `Response<T>` envelope 
 | GET | `/entries/short-titles` | `UP_TO_FIVE_WORDS` | Entries with title <= 5 words, ordered by points desc |
 | GET | `/entries` | `NO_FILTER` | All entries (up to 30), in page order (rank asc) |
 
-No request parameters. Each endpoint maps to one `EntryFilter`; the controller contains no filtering logic.
+No request parameters; every endpoint is `GET`. Each endpoint maps to one `EntryFilter`; the controller contains no filtering logic: it calls `IEntryService` and wraps the result.
 
 ### Response
-`data` is a list of `{ rank, title, points, comments }`. `message` is a short human-readable text; `code` repeats the HTTP status.
+Success: HTTP `200` with `{ data: [...], message: "OK", code: 200 }`. `data` is a list of `{ rank, title, points, comments }` in the order returned by the service (it can be an empty list). `code` repeats the HTTP status.
+
+### Client data
+- `client_ip` is `request.getRemoteAddr()`. `X-Forwarded-For` is ignored on purpose: the client controls it and could write arbitrary IPs into `usage_log`. Behind a reverse proxy the stored IP would be the proxy's.
+- `user_agent` is the `User-Agent` header (`null` when absent).
+- The `usage_log` row is written by `EntryService`, not by the controller.
 
 ### Errors
+Every error response uses the same envelope: `{ data: null, message, code }`, where `code` equals the HTTP status. No stack trace, exception class or exception message of the domain or unexpected exceptions is ever sent to the client.
+
 | Situation | HTTP status | `message` |
 |---|---|---|
 | HN unreachable / timeout / 429 / non-2xx | `502 Bad Gateway` | Source unavailable |
 | HN markup changed, nothing parseable | `502 Bad Gateway` | Source returned unexpected content |
 | Unexpected internal error | `500 Internal Server Error` | Generic error |
+| Error raised by Spring MVC itself (unknown path, wrong method, unsupported media type, malformed request) | Its own status (`404`, `405`, `415`, `400`, ...) | The problem detail when Spring provides one, otherwise the HTTP reason phrase |
 
-Errors are handled centrally in `GlobalExceptionHandler`; never leak stack traces. Every error is still recorded in `usage_log` (see [Usage tracking](#3-usage-tracking)).
+Errors are handled centrally in `GlobalExceptionHandler`, which extends `ResponseEntityExceptionHandler` so Spring MVC errors keep their status instead of becoming `500`. Unexpected exceptions are logged at ERROR with their stack trace on the server only. Every error that reaches the service is still recorded in `usage_log` (see [Usage tracking](#3-usage-tracking)).
