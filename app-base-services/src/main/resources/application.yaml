@@ -16,6 +16,12 @@ hn:
   timeout-ms: 10000
   cache-ttl-seconds: 120
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 logging:
   level:
     org.springframework.web: INFO
