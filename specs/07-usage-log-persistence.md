@@ -134,7 +134,7 @@ Rules:
 - [x] `filter_applied`, `source` and `status` are stored as their names (`'MORE_THAN_FIVE_WORDS'`, `'LIVE'`, `'OK'`), verified with a native query.
 - [x] `requested_at` round-trips as the same instant (UTC, `TIMESTAMPTZ`).
 - [x] `UsageLogEntity.of(...)` cuts a 300-character `userAgent` to 255 and a 600-character `errorMessage` to 500; shorter or `null` values are unchanged.
-- [ ] A row with `filter = NO_FILTER` (SPEC 08) is saved and read back with that value; the column has no CHECK on `filter_applied`, so all three `EntryFilter` names are valid. *Pending: `NO_FILTER` does not exist yet; `savesEveryEntryFilterValue` iterates `EntryFilter.values()` and covers it once SPEC 08 adds it.*
+- [x] A row with `filter = NO_FILTER` (SPEC 08) is saved and read back with that value; the column has no CHECK on `filter_applied`, so all three `EntryFilter` names are valid. *Covered by `savesEveryEntryFilterValue`, which iterates `EntryFilter.values()` and includes `NO_FILTER` since SPEC 08.*
 - [x] `of(...)` throws `NullPointerException` for `null` `requestedAt`, `filter` or `status`.
 - [x] Inserting a row with `status = 'X'` or `source = 'X'` through native SQL is rejected by the CHECK constraints.
 - [x] `UsageLogRepository` extends `JPAQueryDslBaseRepository` and implements `IUsageLogRepository`; no Spring Data repository interface is introduced.

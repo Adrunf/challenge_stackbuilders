@@ -3,8 +3,10 @@ package com.ec.app.microservices.entry.vo;
 import java.util.Comparator;
 
 /**
- * The two complementary filters over entry titles, defined once so the service, the usage log and the tests share
- * them. The enum does not count words: the caller passes the count (computed by {@code WordCounter}).
+ * The filters over entry titles, defined once so the service, the usage log and the tests share them:
+ * the two complementary word-count filters ({@link #MORE_THAN_FIVE_WORDS}, {@link #UP_TO_FIVE_WORDS}) and
+ * {@link #NO_FILTER}, which keeps every entry (the union of the other two).
+ * The enum does not count words: the caller passes the count (computed by {@code WordCounter}).
  * Value names are stored as text in {@code usage_log.filter_applied}; do not rename them.
  */
 public enum EntryFilter {
@@ -32,6 +34,19 @@ public enum EntryFilter {
         @Override
         public Comparator<EntryVO> comparator() {
             return Comparator.comparingInt(EntryVO::points).reversed().thenComparingInt(EntryVO::rank);
+        }
+    },
+
+    /** All entries, in page order (rank ascending). */
+    NO_FILTER {
+        @Override
+        public boolean matches(int wordCount) {
+            return true;
+        }
+
+        @Override
+        public Comparator<EntryVO> comparator() {
+            return Comparator.comparingInt(EntryVO::rank);
         }
     };
 
