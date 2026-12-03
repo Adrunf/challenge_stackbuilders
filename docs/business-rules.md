@@ -60,15 +60,16 @@ An entry spans **two consecutive `<tr>`**: the `athing` row (rank, title) and th
 - Example: `"This is - a self-explained example"` -> tokens `This, is, -, a, self-explained, example` -> **5 words**.
 - Empty or blank title -> 0 words.
 
-### The two filters
+### The filters
 Defined once in the `EntryFilter` enum; each value carries its predicate and its ordering, so service, usage log and tests all reuse the same definition.
 
 | `EntryFilter` | Condition on title word count | Ordering |
 |---|---|---|
 | `MORE_THAN_FIVE_WORDS` | `> 5` | `comments` **descending** |
 | `UP_TO_FIVE_WORDS` | `<= 5` | `points` **descending** |
+| `NO_FILTER` | any (keeps every entry) | `rank` **ascending** (page order) |
 
-- The two filters are **complementary**: every entry belongs to exactly one of them.
+- The two word-count filters are **complementary**: every entry belongs to exactly one of them. `NO_FILTER` returns the union of both.
 - Ties are broken by `rank` ascending (stable and deterministic).
 - Descending order is a design decision (most popular first); it is stated in the README.
 - Filters operate over the 30 scraped entries only; they never trigger a second fetch.
@@ -86,7 +87,7 @@ Every request to a filter endpoint produces **exactly one** `usage_log` row, inc
 |---|---|---|---|
 | `usage_log_id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | no | Primary key |
 | `requested_at` | `TIMESTAMPTZ` | no | When the request was received (UTC) |
-| `filter_applied` | `VARCHAR(30)` | no | `EntryFilter` name: `MORE_THAN_FIVE_WORDS` or `UP_TO_FIVE_WORDS` |
+| `filter_applied` | `VARCHAR(30)` | no | `EntryFilter` name: `MORE_THAN_FIVE_WORDS`, `UP_TO_FIVE_WORDS` or `NO_FILTER` |
 | `source` | `VARCHAR(10)` | yes | `LIVE` (fetched from HN) or `CACHE`; null if the fetch failed |
 | `status` | `VARCHAR(10)` | no | `OK` or `ERROR` |
 | `result_count` | `INTEGER` | yes | Number of entries returned; null on error |
@@ -118,6 +119,7 @@ Base path `/entries`, port `8081`. All responses use the `Response<T>` envelope 
 |---|---|---|---|
 | GET | `/entries/long-titles` | `MORE_THAN_FIVE_WORDS` | Entries with title > 5 words, ordered by comments desc |
 | GET | `/entries/short-titles` | `UP_TO_FIVE_WORDS` | Entries with title <= 5 words, ordered by points desc |
+| GET | `/entries` | `NO_FILTER` | All entries (up to 30), in page order (rank asc) |
 
 No request parameters. Each endpoint maps to one `EntryFilter`; the controller contains no filtering logic.
 

@@ -134,6 +134,7 @@ Rules:
 - [ ] `filter_applied`, `source` and `status` are stored as their names (`'MORE_THAN_FIVE_WORDS'`, `'LIVE'`, `'OK'`), verified with a native query.
 - [ ] `requested_at` round-trips as the same instant (UTC, `TIMESTAMPTZ`).
 - [ ] `UsageLogEntity.of(...)` cuts a 300-character `userAgent` to 255 and a 600-character `errorMessage` to 500; shorter or `null` values are unchanged.
+- [ ] A row with `filter = NO_FILTER` (SPEC 08) is saved and read back with that value; the column has no CHECK on `filter_applied`, so all three `EntryFilter` names are valid.
 - [ ] `of(...)` throws `NullPointerException` for `null` `requestedAt`, `filter` or `status`.
 - [ ] Inserting a row with `status = 'X'` or `source = 'X'` through native SQL is rejected by the CHECK constraints.
 - [ ] `UsageLogRepository` extends `JPAQueryDslBaseRepository` and implements `IUsageLogRepository`; no Spring Data repository interface is introduced.
@@ -146,7 +147,7 @@ Rules:
 - **No:** H2. It hides PostgreSQL differences (`GENERATED ALWAYS AS IDENTITY`, `TIMESTAMPTZ`, schema handling) that this spec exists to verify.
 - **No:** tests against the `docker compose` database. They depend on local state and break in CI.
 - **Yes:** package `usage` in `client` and `core`. It follows the CLAUDE.md convention of the same sub-package name per feature and keeps usage apart from scraping.
-- **Yes:** reuse `EntrySource` and `EntryFilter` as entity field types. One definition of each value set; SPEC 06 already announced this reuse.
+- **Yes:** reuse `EntrySource` and `EntryFilter` as entity field types. One definition of each value set; SPEC 06 already announced this reuse. `EntryFilter` has three values (`MORE_THAN_FIVE_WORDS`, `UP_TO_FIVE_WORDS`, `NO_FILTER`, see SPEC 08); all fit `VARCHAR(30)`.
 - **Yes:** `UsageStatus` (`OK`, `ERROR`) as an enum, not a string or boolean, so the CHECK and the Java type match.
 - **Yes:** static factory `UsageLogEntity.of(...)` that truncates. The column limits are an entity invariant; the service cannot forget them and cause a failed INSERT.
 - **No:** an anemic entity with public setters and truncation in the service.
