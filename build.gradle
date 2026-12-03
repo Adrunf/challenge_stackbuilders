@@ -44,9 +44,12 @@ subprojects {
 			}
 
 			// Testing (Testcontainers)
-			dependencySet(group: 'org.testcontainers', version: '1.19.3') {
+			dependencySet(group: 'org.testcontainers', version: '1.21.4') {
 				entry 'postgresql'
 				entry 'junit-jupiter'
+				entry 'testcontainers'
+				entry 'jdbc'
+				entry 'database-commons'
 			}
 
 			// Persistence
