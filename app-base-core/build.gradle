@@ -18,6 +18,9 @@ dependencies {
     // HTML parsing
     implementation 'org.jsoup:jsoup'
 
+    // Cache
+    implementation 'com.github.ben-manes.caffeine:caffeine'
+
     // Jakarta
     implementation 'jakarta.persistence:jakarta.persistence-api'
     implementation 'jakarta.annotation:jakarta.annotation-api'
