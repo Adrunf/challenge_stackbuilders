@@ -1,6 +1,6 @@
 # SPEC 07 — Usage log persistence
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 06
 > **Date:** 2026-12-02
 > **Objective:** Persist one usage record per request by adding the Flyway migration `V1__create_usage_log.sql`, `UsageLogEntity`, `UsageStatus`, `IUsageLogRepository` and its QueryDSL implementation, verified against a real PostgreSQL 17 with Testcontainers.
@@ -125,21 +125,21 @@ Rules:
 
 ## Acceptance criteria
 
-- [ ] `./gradlew build` finishes without errors (Docker running).
-- [ ] Flyway applies `V1__create_usage_log.sql` on an empty PostgreSQL 17 and the Spring context starts with `ddl-auto: validate`.
-- [ ] Table `challenge_app.usage_log` has exactly the columns, types and nullability listed in `docs/business-rules.md`, section 3.
-- [ ] Indexes `idx_usage_log_requested_at` and `idx_usage_log_filter_applied` exist.
-- [ ] Saving a successful row (`LIVE`, `OK`, `result_count` set) and reading it back returns the same values, with a generated `usage_log_id`.
-- [ ] Saving a failed row (`source = null`, `ERROR`, `result_count = null`, `error_message` set) persists with those columns null.
-- [ ] `filter_applied`, `source` and `status` are stored as their names (`'MORE_THAN_FIVE_WORDS'`, `'LIVE'`, `'OK'`), verified with a native query.
-- [ ] `requested_at` round-trips as the same instant (UTC, `TIMESTAMPTZ`).
-- [ ] `UsageLogEntity.of(...)` cuts a 300-character `userAgent` to 255 and a 600-character `errorMessage` to 500; shorter or `null` values are unchanged.
-- [ ] A row with `filter = NO_FILTER` (SPEC 08) is saved and read back with that value; the column has no CHECK on `filter_applied`, so all three `EntryFilter` names are valid.
-- [ ] `of(...)` throws `NullPointerException` for `null` `requestedAt`, `filter` or `status`.
-- [ ] Inserting a row with `status = 'X'` or `source = 'X'` through native SQL is rejected by the CHECK constraints.
-- [ ] `UsageLogRepository` extends `JPAQueryDslBaseRepository` and implements `IUsageLogRepository`; no Spring Data repository interface is introduced.
-- [ ] `UsageLogPersistenceTest` and `UsageLogEntityTest` pass and use no `Thread.sleep` or network other than the Testcontainers PostgreSQL.
-- [ ] Testcontainers is the only new dependency (test scope); `app-base-client`, `app-base-core` and `app-base-vo` `build.gradle` files are unchanged.
+- [x] `./gradlew build` finishes without errors (Docker running).
+- [x] Flyway applies `V1__create_usage_log.sql` on an empty PostgreSQL 17 and the Spring context starts with `ddl-auto: validate`.
+- [x] Table `challenge_app.usage_log` has exactly the columns, types and nullability listed in `docs/business-rules.md`, section 3.
+- [x] Indexes `idx_usage_log_requested_at` and `idx_usage_log_filter_applied` exist.
+- [x] Saving a successful row (`LIVE`, `OK`, `result_count` set) and reading it back returns the same values, with a generated `usage_log_id`.
+- [x] Saving a failed row (`source = null`, `ERROR`, `result_count = null`, `error_message` set) persists with those columns null.
+- [x] `filter_applied`, `source` and `status` are stored as their names (`'MORE_THAN_FIVE_WORDS'`, `'LIVE'`, `'OK'`), verified with a native query.
+- [x] `requested_at` round-trips as the same instant (UTC, `TIMESTAMPTZ`).
+- [x] `UsageLogEntity.of(...)` cuts a 300-character `userAgent` to 255 and a 600-character `errorMessage` to 500; shorter or `null` values are unchanged.
+- [ ] A row with `filter = NO_FILTER` (SPEC 08) is saved and read back with that value; the column has no CHECK on `filter_applied`, so all three `EntryFilter` names are valid. *Pending: `NO_FILTER` does not exist yet; `savesEveryEntryFilterValue` iterates `EntryFilter.values()` and covers it once SPEC 08 adds it.*
+- [x] `of(...)` throws `NullPointerException` for `null` `requestedAt`, `filter` or `status`.
+- [x] Inserting a row with `status = 'X'` or `source = 'X'` through native SQL is rejected by the CHECK constraints.
+- [x] `UsageLogRepository` extends `JPAQueryDslBaseRepository` and implements `IUsageLogRepository`; no Spring Data repository interface is introduced.
+- [x] `UsageLogPersistenceTest` and `UsageLogEntityTest` pass and use no `Thread.sleep` or network other than the Testcontainers PostgreSQL.
+- [x] Testcontainers (pinned at 1.21.4, because 1.19.3 cannot talk to Docker 29) is the only new dependency (test scope); `app-base-client`, `app-base-core` and `app-base-vo` `build.gradle` files are unchanged.
 
 ## Decisions
 
