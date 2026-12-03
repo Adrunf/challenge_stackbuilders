@@ -39,6 +39,7 @@ subprojects {
 				entry 'spring-boot-starter-web'
 				entry 'spring-boot-autoconfigure'
 				entry 'spring-boot-starter-data-jpa'
+				entry 'spring-boot-starter-actuator'
 				entry 'spring-boot-starter-test'
 				entry 'spring-boot-testcontainers'
 			}
