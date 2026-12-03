@@ -43,7 +43,10 @@ An entry spans **two consecutive `<tr>`**: the `athing` row (rank, title) and th
 - Purpose: never hit HN more than once per TTL regardless of API traffic, and faster responses.
 - The cache stores the **unfiltered** list; filters are applied on every request over the cached list.
 - Whether a response came from the cache or from a live fetch is recorded as `source = CACHE | LIVE`.
-- A failed fetch is not cached.
+- The TTL is `hn.cache-ttl-seconds` (default `120`) and counts from the fetch (`expireAfterWrite`), so HN is hit at most once per TTL even under constant traffic.
+- Concurrent requests on a cold or expired cache trigger a single fetch; only the call that actually fetched reports `LIVE`.
+- A failed fetch is not cached: the `SourceUnavailableException` reaches the caller unchanged and the next request tries HN again.
+- A page that parses to **zero entries** is not cached either: it raises `UnexpectedContentException` (mapped to `502` in [API errors](#errors)), so a broken page cannot freeze the API for the whole TTL.
 
 ---
 
